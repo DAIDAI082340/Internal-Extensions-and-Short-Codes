@@ -1,11 +1,11 @@
 // Service Worker for 衛生福利部彰化醫院 - 院內分機 & NP職務分配表及簡碼
-// Version: v1
+// Version: v2
 
-const CACHE_NAME = 'internal-ext-pwa-v1';
+const CACHE_NAME = 'internal-ext-pwa-v2';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
-  './manifest.webmanifest?v=1',
+  './manifest.webmanifest?v=2',
   './icons/favicon-32.png?v=1',
   './icons/icon-180.png?v=1',
   './icons/icon-192.png?v=1',
