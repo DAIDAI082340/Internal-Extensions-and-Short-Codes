@@ -1,0 +1,1163 @@
+﻿<!DOCTYPE html>
+<html lang="zh-TW" data-theme="d">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>衛生福利部彰化醫院 - 院內分機 & 職務分配表及簡碼查詢系統</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* 方案 D：極簡白藍低負擔 */
+    :root {
+      --page-bg: #f8fafc;
+      --page-bg-grad: radial-gradient(at 50% 0%, #ffffff 0%, #f1f5f9 80%);
+      --primary: #1d5fa7;
+      --primary-grad-end: #174b85;
+      --primary-shadow: rgba(29, 95, 167, 0.20);
+      --header-bg: #ffffff;
+      --header-text: #0f172a;
+      --header-sub: #475569;
+      --header-accent: #1d5fa7;
+      --header-border-bottom: 1px solid #d6e4f0;
+      --header-border-left: 6px solid #1d5fa7;
+      --header-icon-bg: #1d5fa7;
+      --header-icon-border: #174b85;
+      --header-glow: rgba(29, 95, 167, 0.06);
+      --thead-bg: #ebf3fb;
+      --thead-text: #174b85;
+      --thead-border: #d6e4f0;
+      --card-border: #dce6f1;
+      --text-main: #0f172a;
+      --text-dept: #1e293b;
+      --row-hover: #f0f6fc;
+      --pill-bg: #f1f5f9;
+      --pill-border: #dbe3ee;
+      --pill-text: #334155;
+      --pill-hover-bg: #e8f1fa;
+      --ext-bg: #ffffff;
+      --ext-border: #d6e4f0;
+      --ext-text: #0f172a;
+      --ext-icon-bg: #e8f1fa;
+      --ext-icon-color: #1d5fa7;
+      --code-bg: #f1f5f9;
+      --code-border: #cbd5e1;
+      --code-text: #1d5fa7;
+    }
+
+    html {
+      overflow-x: clip;
+      overscroll-behavior-x: none;
+      overscroll-behavior-y: auto;
+      -webkit-text-size-adjust: 100%;
+    }
+    html, body {
+      background-color: var(--page-bg) !important;
+      background-image: var(--page-bg-grad) !important;
+      min-height: 100vh;
+      color: var(--text-main) !important;
+      font-family: "Microsoft JhengHei", "微軟正黑體", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+    }
+    body {
+      overflow-x: clip;
+      overscroll-behavior-x: none;
+      overscroll-behavior-y: auto;
+      touch-action: pan-y;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: max(1rem, env(safe-area-inset-bottom));
+    }
+    .font-jhenghei {
+      font-family: "Microsoft JhengHei", "微軟正黑體", sans-serif !important;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .hl-text { background-color: #fef08a; color: #0f172a; font-weight: 800; border-radius: 3px; padding: 0 3px; }
+    .nav-tab-active {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-grad-end) 100%) !important;
+      color: #ffffff !important;
+      box-shadow: 0 4px 10px var(--primary-shadow);
+      font-weight: 800;
+    }
+    .pill-active {
+      background-color: var(--primary) !important;
+      color: #ffffff !important;
+      border-color: var(--primary) !important;
+      font-weight: 700;
+    }
+    .theme-pill-idle {
+      background-color: var(--pill-bg);
+      border-color: var(--pill-border);
+      color: var(--pill-text);
+    }
+    .theme-pill-idle:hover {
+      background-color: var(--pill-hover-bg);
+    }
+    .theme-header {
+      background: var(--header-bg);
+      color: var(--header-text);
+      border-bottom: var(--header-border-bottom);
+      border-left: var(--header-border-left);
+    }
+    .theme-header-glow {
+      background-color: var(--header-glow);
+    }
+    .theme-header-icon {
+      background-color: var(--header-icon-bg);
+      border-color: var(--header-icon-border);
+    }
+    .theme-header-title { color: var(--header-text); }
+    .theme-header-sub { color: var(--header-sub); }
+    .theme-header-accent { color: var(--header-accent); }
+    .theme-card { border-color: var(--card-border) !important; }
+    .theme-thead {
+      background-color: var(--thead-bg) !important;
+      border-bottom: 1px solid var(--thead-border) !important;
+    }
+    .theme-th {
+      color: var(--thead-text) !important;
+    }
+    .theme-text-dept { color: var(--text-dept) !important; }
+    .theme-primary-text { color: var(--primary) !important; }
+    .theme-primary-btn {
+      background-color: var(--primary);
+      color: #ffffff;
+    }
+    .theme-primary-btn:hover {
+      background-color: var(--primary-grad-end);
+    }
+    .theme-input:focus {
+      outline: none;
+      border-color: var(--primary) !important;
+      box-shadow: 0 0 0 2px var(--primary-shadow) !important;
+    }
+    .theme-row:hover { background-color: var(--row-hover) !important; }
+    .ext-badge {
+      background-color: var(--ext-bg);
+      border: 1px solid var(--ext-border);
+      color: var(--ext-text);
+    }
+    .ext-icon-circle {
+      background-color: var(--ext-icon-bg);
+      color: var(--ext-icon-color);
+    }
+    .code-badge {
+      background-color: var(--code-bg);
+      border: 1px solid var(--code-border);
+      color: var(--code-text);
+    }
+    .btn-copy { transition: all 0.15s ease-in-out; }
+    .btn-copy:hover { transform: translateY(-1px); filter: brightness(0.96); }
+    .btn-copy:active { transform: translateY(1px); }
+  </style>
+</head>
+<body class="p-2 sm:p-4 text-slate-800 antialiased">
+  <div class="max-w-6xl mx-auto space-y-3.5">
+
+    <!-- Top Header -->
+    <header class="theme-header rounded-2xl p-4 sm:p-5 shadow-md relative overflow-hidden transition-colors">
+      <div class="theme-header-glow absolute -right-12 -top-12 w-48 h-48 rounded-full blur-2xl pointer-events-none"></div>
+
+      <div class="relative z-10 flex items-center justify-center gap-3">
+        <div class="flex items-center space-x-3.5">
+          <div class="theme-header-icon w-12 h-12 rounded-2xl border flex items-center justify-center text-white shadow-sm flex-shrink-0">
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 6v4"></path>
+              <path d="M14 14h-4"></path>
+              <path d="M14 18h-4"></path>
+              <path d="M14 8h-4"></path>
+              <path d="M18 12h2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h2"></path>
+              <path d="M18 22V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v18"></path>
+            </svg>
+          </div>
+          <div class="text-center">
+            <h1 class="theme-header-title text-xl sm:text-2xl font-black tracking-tight font-jhenghei">院內分機 & 職務分配表及簡碼</h1>
+            <p class="theme-header-sub text-xs sm:text-sm mt-1 font-jhenghei">
+              <span>衛生福利部彰化醫院</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Navigation Tabs (預設顯示左邊分機總表，可切換職務分配表) -->
+    <div class="theme-card flex items-center p-1.5 rounded-xl bg-white border shadow-xs text-sm sm:text-base font-bold space-x-2">
+      <button id="tabExt" onclick="switchMainTab('ext')" class="tab-btn flex-1 py-2.5 px-3 rounded-lg text-center transition flex items-center justify-center space-x-2 nav-tab-active font-jhenghei">
+        <svg class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+        </svg>
+        <span class="font-extrabold">院內分機查詢總表</span>
+      </button>
+      <button id="tabDuty" onclick="switchMainTab('duty')" class="tab-btn flex-1 py-2.5 px-3 rounded-lg text-center transition flex items-center justify-center space-x-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-jhenghei">
+        <svg class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+        <span class="font-extrabold">職務分配表及簡碼</span>
+        <span class="text-xs font-normal opacity-85 ml-1">(11/01起適用)</span>
+      </button>
+    </div>
+
+    <!-- Search & Filter Card -->
+    <div class="theme-card bg-white rounded-xl p-3.5 sm:p-4 border shadow-xs space-y-3">
+      <!-- Search Bar -->
+      <div class="flex items-center gap-2">
+        <div class="relative flex-1">
+          <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+            <svg class="theme-primary-text w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+          </span>
+          <input type="text" id="searchInput" placeholder="輸入科室、業務、樓層或分機號碼反查 (8F 採購、1401、護理站)..." 
+            class="theme-input w-full pl-10 pr-9 py-2.5 text-sm sm:text-base rounded-xl border border-slate-300 bg-[#f8fafc] text-slate-900 placeholder-slate-400 focus:bg-white transition shadow-inner font-medium font-jhenghei">
+          <button id="clearSearchBtn" onclick="clearSearch()" class="absolute inset-y-0 right-0 pr-3 items-center hidden text-slate-400 hover:text-slate-700" title="清除搜尋">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
+        </div>
+        <button type="button" onclick="resetAllFilters()" class="theme-pill-idle px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-bold whitespace-nowrap transition shadow-2xs font-jhenghei" title="清空搜尋與所有篩選條件">
+          清空
+        </button>
+      </div>
+
+      <!-- Extension Scenario Quick Filter Pills -->
+      <div id="extPillsContainer" class="flex flex-wrap items-center gap-1.5 pt-0.5 text-xs sm:text-sm font-jhenghei">
+        <span class="text-slate-500 font-bold text-xs whitespace-nowrap mr-1">快速分類:</span>
+        <button class="ext-pill-btn px-2.5 sm:px-3 py-1.5 rounded-lg border font-bold pill-active transition shadow-2xs whitespace-nowrap" data-ext-cat="ALL" onclick="clickExtPill(this, 'ALL')">全部</button>
+        <button class="ext-pill-btn inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold transition whitespace-nowrap" data-ext-cat="FAV" onclick="clickExtPill(this, 'FAV')"><svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg><span>我的最愛 (<span id="favCountBadge">0</span>)</span></button>
+        <button class="ext-pill-btn inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg border theme-pill-idle font-bold transition whitespace-nowrap" data-ext-cat="住院病房" onclick="clickExtPill(this, '住院病房')"><svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4v16"></path><path d="M2 8h18a2 2 0 0 1 2 2v10"></path><path d="M2 17h20"></path><path d="M6 8v9"></path></svg><span>各病房護理站</span></button>
+        <button class="ext-pill-btn inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg border theme-pill-idle font-bold transition whitespace-nowrap" data-ext-cat="門診與櫃檯" onclick="clickExtPill(this, '門診與櫃檯')"><svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"></path><path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"></path><circle cx="20" cy="10" r="2"></circle></svg><span>門診與診間</span></button>
+        <button class="ext-pill-btn inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg border theme-pill-idle font-bold transition whitespace-nowrap" data-ext-cat="急重症與手術" onclick="clickExtPill(this, '急重症與手術')"><svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg><span>急重症與手術</span></button>
+        <button class="ext-pill-btn inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg border theme-pill-idle font-bold transition whitespace-nowrap" data-ext-cat="醫事與檢查" onclick="clickExtPill(this, '醫事與檢查')"><svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"></path><path d="M8.5 2h7"></path><path d="M7 16h10"></path></svg><span>檢查與檢驗</span></button>
+        <button class="ext-pill-btn inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg border theme-pill-idle font-bold transition whitespace-nowrap" data-ext-cat="藥劑營養衛教" onclick="clickExtPill(this, '藥劑營養衛教')"><svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"></path><path d="m8.5 8.5 7 7"></path></svg><span>藥劑與營養</span></button>
+        <button class="ext-pill-btn inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg border theme-pill-idle font-bold transition whitespace-nowrap" data-ext-cat="ADMIN" onclick="clickExtPill(this, 'ADMIN')"><svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect><path d="M9 22v-4h6v4"></path><path d="M8 6h.01"></path><path d="M16 6h.01"></path><path d="M12 6h.01"></path><path d="M12 10h.01"></path><path d="M12 14h.01"></path><path d="M16 10h.01"></path><path d="M16 14h.01"></path><path d="M8 10h.01"></path><path d="M8 14h.01"></path></svg><span>行政與總務</span></button>
+      </div>
+
+      <!-- Department Quick Filter Pills (Duty Mode) -->
+      <div id="dutyPillsContainer" class="flex flex-wrap items-center gap-1.5 pt-0.5 text-xs sm:text-sm font-jhenghei hidden">
+        <span class="text-slate-500 font-bold text-xs whitespace-nowrap mr-1">科別篩選:</span>
+        <button class="duty-pill-btn px-3 py-1.5 rounded-lg border font-bold pill-active transition shadow-2xs whitespace-nowrap" data-duty-dept="ALL" onclick="clickDutyDept(this, 'ALL')">全部</button>
+        <button class="duty-pill-btn px-3 py-1.5 rounded-lg border theme-pill-idle font-bold transition whitespace-nowrap" data-duty-dept="內科" onclick="clickDutyDept(this, '內科')">內科</button>
+        <button class="duty-pill-btn px-3 py-1.5 rounded-lg border theme-pill-idle font-bold transition whitespace-nowrap" data-duty-dept="外科" onclick="clickDutyDept(this, '外科')">外科</button>
+        <button class="duty-pill-btn px-3 py-1.5 rounded-lg border theme-pill-idle font-bold transition whitespace-nowrap" data-duty-dept="急重症" onclick="clickDutyDept(this, '急重症')">急重症</button>
+        <button class="duty-pill-btn px-3 py-1.5 rounded-lg border theme-pill-idle font-bold transition whitespace-nowrap" data-duty-dept="復健科" onclick="clickDutyDept(this, '復健科')">復健科</button>
+        <button class="duty-pill-btn px-3 py-1.5 rounded-lg border theme-pill-idle font-bold transition whitespace-nowrap" data-duty-dept="精神科" onclick="clickDutyDept(this, '精神科')">精神科</button>
+      </div>
+
+      <!-- Dropdowns Row for Extension Mode -->
+      <div id="extDropdownsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div class="flex items-center space-x-2">
+          <label for="floorSelect" class="inline-flex items-center gap-1.5 text-sm sm:text-base font-bold font-jhenghei text-slate-700 whitespace-nowrap">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5 text-slate-500 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+            <span>樓層：</span>
+          </label>
+          <select id="floorSelect" onchange="onFloorChange()" class="theme-input w-full text-sm sm:text-base font-medium py-2 px-3 rounded-lg border border-slate-300 bg-white text-slate-800 font-jhenghei">
+            <option value="ALL">全部樓層 (全院)</option>
+          </select>
+        </div>
+        <div class="flex items-center space-x-2">
+          <label for="catSelect" class="inline-flex items-center gap-1.5 text-sm sm:text-base font-bold font-jhenghei text-slate-700 whitespace-nowrap">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5 text-slate-500 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"></path><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"></path><path d="M10 6h4"></path><path d="M10 10h4"></path><path d="M10 14h4"></path><path d="M10 18h4"></path></svg>
+            <span>部門 / 科室：</span>
+          </label>
+          <select id="catSelect" onchange="onDeptChange()" class="theme-input w-full text-sm sm:text-base font-medium py-2 px-3 rounded-lg border border-slate-300 bg-white text-slate-800 font-jhenghei">
+            <option value="ALL">全部部門 / 科室</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Info Status Bar -->
+    <div class="flex items-center justify-between text-xs px-1 text-slate-600">
+      <div id="resultCountText" class="font-bold text-slate-800">
+        正在篩選資料...
+      </div>
+      <div class="flex items-center space-x-3">
+        <span class="hidden sm:inline text-slate-500 font-medium">⭐ 點擊星號可加入個人常用收藏</span>
+        <button onclick="resetAllFilters()" class="theme-primary-text hover:underline font-bold">重設篩選</button>
+      </div>
+    </div>
+
+    <!-- Main Results Table (native page scroll for mobile Pull-to-Refresh + sticky header) -->
+    <div class="theme-card bg-white rounded-xl border shadow-xs overflow-x-clip">
+      <div>
+        <table class="w-full sm:table-fixed text-left text-xs sm:text-sm border-collapse">
+          <thead id="tableHead" class="theme-thead sticky top-0 font-bold z-10 shadow-sm">
+            <!-- Dynamically populated table header -->
+          </thead>
+          <tbody id="resultsTableBody" class="divide-y divide-slate-300/90">
+            <!-- Dynamically populated rows -->
+          </tbody>
+        </table>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden py-14 px-4 text-center">
+          <div class="text-4xl mb-2">🔍</div>
+          <h3 class="text-sm font-bold text-slate-800">查無符合條件的資料</h3>
+          <p class="text-xs text-slate-500 mt-1">請嘗試簡化關鍵字或清空篩選條件</p>
+          <button onclick="resetAllFilters()" class="theme-primary-btn mt-3 px-3.5 py-1.5 text-xs rounded-lg font-bold transition shadow">清空篩選</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Notice -->
+    <div class="flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-500 pt-1 pb-4 gap-2 font-jhenghei">
+      <div>衛生福利部彰化醫院 院內分機 & 職務分配表資訊輔助工具</div>
+      <div class="theme-primary-text font-bold">院內專用速查系統</div>
+    </div>
+
+  </div>
+
+  <script>
+    const DUTY_DATA = [
+  {
+    "id": "1",
+    "dept": "內科",
+    "np": "洪惠玲",
+    "np_code": "*1286",
+    "ext": "5931",
+    "doctors": [
+      { "name": "楊智超", "unit": "", "code": "*1202", "highlight": false },
+      { "name": "吳俊玠", "unit": "", "code": "*1312", "highlight": false }
+    ]
+  },
+  {
+    "id": "2",
+    "dept": "內科",
+    "np": "高汝璉",
+    "np_code": "*1327",
+    "ext": "7935",
+    "doctors": [
+      { "name": "蔡安順", "unit": "", "code": "*1249", "highlight": false }
+    ]
+  },
+  {
+    "id": "3",
+    "dept": "內科",
+    "np": "買姵慈",
+    "np_code": "*1278",
+    "ext": "5932",
+    "doctors": [
+      { "name": "高堅凱", "unit": "", "code": "*1228", "highlight": false },
+      { "name": "林澤宏", "unit": "5B/6B", "code": "*1045", "highlight": false },
+      { "name": "張博竣", "unit": "", "code": "*1136", "highlight": false }
+    ]
+  },
+  {
+    "id": "4",
+    "dept": "內科",
+    "np": "王絜誼",
+    "np_code": "*1129",
+    "ext": "5202",
+    "doctors": [
+      { "name": "王棋新", "unit": "", "code": "*1380", "highlight": false },
+      { "name": "張淑鈺", "unit": "", "code": "*1194", "highlight": false }
+    ]
+  },
+  {
+    "id": "5",
+    "dept": "內科",
+    "np": "邱淑兒",
+    "np_code": "*1244",
+    "ext": "6915",
+    "doctors": [
+      { "name": "鍾瑞賢", "unit": "", "code": "*1156", "highlight": false },
+      { "name": "馬瑞杉", "unit": "", "code": "*1179", "highlight": false },
+      { "name": "王仕凱", "unit": "5B/6B", "code": "*1371", "highlight": false },
+      { "name": "莊佳慧", "unit": "5A/6A", "code": "*1259", "highlight": false }
+    ]
+  },
+  {
+    "id": "6",
+    "dept": "內科",
+    "np": "林佳蓉",
+    "np_code": "*1289",
+    "ext": "5933",
+    "doctors": [
+      { "name": "王仕凱", "unit": "5A/6A/7A", "code": "*1371", "highlight": false },
+      { "name": "張子晏", "unit": "5B/6AB", "code": "*1116", "highlight": false }
+    ]
+  },
+  {
+    "id": "7",
+    "dept": "內科",
+    "np": "許仲祺",
+    "np_code": "*1276",
+    "ext": "7935",
+    "doctors": [
+      { "name": "林澤宏", "unit": "5A/6A/7A", "code": "*1045", "highlight": false },
+      { "name": "郭馨鎂", "unit": "", "code": "*1378", "highlight": false },
+      { "name": "廖曜磐", "unit": "", "code": "*1091", "highlight": false }
+    ]
+  },
+  {
+    "id": "8",
+    "dept": "內科",
+    "np": "洪卉珊",
+    "np_code": "*1318",
+    "ext": "5922",
+    "doctors": [
+      { "name": "蔡旻叡", "unit": "", "code": "*1121", "highlight": false },
+      { "name": "黃耀宣", "unit": "", "code": "*1089", "highlight": false }
+    ]
+  },
+  {
+    "id": "9",
+    "dept": "內科",
+    "np": "盧芷薇",
+    "np_code": "*1283",
+    "ext": "5201",
+    "doctors": [
+      { "name": "何東錦", "unit": "", "code": "*1067", "highlight": false },
+      { "name": "王彥翔", "unit": "", "code": "*1359", "highlight": false },
+      { "name": "李學林", "unit": "", "code": "*1270", "highlight": false },
+      { "name": "李翰", "unit": "", "code": "*1181", "highlight": false }
+    ]
+  },
+  {
+    "id": "10",
+    "dept": "內科",
+    "np": "王旭菁",
+    "np_code": "*1218",
+    "ext": "5934",
+    "doctors": [
+      { "name": "連宮瑩", "unit": "", "code": "*1126", "highlight": false },
+      { "name": "張子晏", "unit": "5A/7A", "code": "*1116", "highlight": false }
+    ]
+  },
+  {
+    "id": "11",
+    "dept": "內科",
+    "np": "李采蓁",
+    "np_code": "*1375",
+    "ext": "5922",
+    "doctors": [
+      { "name": "余養豪", "unit": "5B/6B", "code": "*1356", "highlight": false },
+      { "name": "林嶸洲", "unit": "", "code": "*1394", "highlight": false }
+    ]
+  },
+  {
+    "id": "12",
+    "dept": "內科",
+    "np": "莊淑雯",
+    "np_code": "*1268",
+    "ext": "5921",
+    "doctors": [
+      { "name": "余養豪", "unit": "5A/6A/7A", "code": "*1356", "highlight": false },
+      { "name": "莊佳慧", "unit": "5B/6B", "code": "*1259", "highlight": false }
+    ]
+  },
+  {
+    "id": "13",
+    "dept": "外科",
+    "np": "洪雅惠",
+    "np_code": "*1298",
+    "ext": "6916",
+    "doctors": [
+      { "name": "王守吉", "unit": "", "code": "*1073", "highlight": false },
+      { "name": "李文宏", "unit": "", "code": "*1188", "highlight": false },
+      { "name": "陳柏辰", "unit": "", "code": "*1355", "highlight": false },
+      { "name": "魏柏翰", "unit": "", "code": "", "highlight": false }
+    ]
+  },
+  {
+    "id": "14",
+    "dept": "外科",
+    "np": "何承祐",
+    "np_code": "*1207",
+    "ext": "6917",
+    "doctors": [
+      { "name": "李忠懷", "unit": "", "code": "*1164", "highlight": false },
+      { "name": "洪宗賢", "unit": "", "code": "*1175", "highlight": false }
+    ]
+  },
+  {
+    "id": "15",
+    "dept": "外科",
+    "np": "陳玉如",
+    "np_code": "*1302",
+    "ext": "6911",
+    "doctors": [
+      { "name": "余明昌", "unit": "", "code": "*1071", "highlight": false },
+      { "name": "陳璿夫", "unit": "", "code": "*1131", "highlight": false },
+      { "name": "方佳偉", "unit": "", "code": "", "highlight": false },
+      { "name": "林文斌", "unit": "", "code": "*1251", "highlight": false }
+    ]
+  },
+  {
+    "id": "16",
+    "dept": "外科",
+    "np": "洪慧珍",
+    "np_code": "*1159",
+    "ext": "6996",
+    "doctors": [
+      { "name": "林憲治", "unit": "", "code": "*1077", "highlight": false },
+      { "name": "陳文銘", "unit": "", "code": "*1163", "highlight": false },
+      { "name": "蔡卓榮", "unit": "", "code": "*1236", "highlight": false }
+    ]
+  },
+  {
+    "id": "17",
+    "dept": "外科",
+    "np": "廖姿彥",
+    "np_code": "*1301",
+    "ext": "6912",
+    "doctors": [
+      { "name": "余明昌", "unit": "化療", "code": "*1071", "highlight": false },
+      { "name": "許嘉方", "unit": "", "code": "*1139", "highlight": false },
+      { "name": "施凱翔", "unit": "", "code": "*1158", "highlight": false }
+    ]
+  },
+  {
+    "id": "18",
+    "dept": "外科",
+    "np": "張婷雪",
+    "np_code": "*1299",
+    "ext": "2613",
+    "doctors": [
+      { "name": "賴肇康", "unit": "", "code": "*1196", "highlight": false }
+    ]
+  },
+  {
+    "id": "19",
+    "dept": "外科",
+    "np": "邱君佩",
+    "np_code": "*1316",
+    "ext": "6511",
+    "doctors": [
+      { "name": "趙紹清", "unit": "", "code": "*1212", "highlight": false }
+    ]
+  },
+  {
+    "id": "20",
+    "dept": "外科",
+    "np": "徐曼玲",
+    "np_code": "*1213",
+    "ext": "6914",
+    "doctors": [
+      { "name": "張昕煥", "unit": "", "code": "*1130", "highlight": false }
+    ]
+  },
+  {
+    "id": "21",
+    "dept": "外科",
+    "np": "",
+    "np_code": "",
+    "ext": "",
+    "doctors": [
+      { "name": "方鵬翔", "unit": "", "code": "", "highlight": false }
+    ]
+  },
+  {
+    "id": "22",
+    "dept": "外科",
+    "np": "章明惠",
+    "np_code": "*1277",
+    "ext": "7063",
+    "doctors": [
+      { "name": "蘇美旭", "unit": "", "code": "*1226", "highlight": false },
+      { "name": "林聿騰", "unit": "", "code": "*1273", "highlight": false },
+      { "name": "許紘睿", "unit": "眼科", "code": "*1038", "highlight": false },
+      { "name": "金樁期", "unit": "牙科", "code": "*1107", "highlight": false },
+      { "name": "呂明川", "unit": "整外", "code": "*1238", "highlight": false },
+      { "name": "李佳穎", "unit": "胸外", "code": "*1118", "highlight": false },
+      { "name": "門診換管", "unit": "", "code": "", "highlight": false }
+    ]
+  },
+  {
+    "id": "23",
+    "dept": "急重症",
+    "np": "曾信憲",
+    "np_code": "*1376",
+    "ext": "2213",
+    "doctors": [
+      { "name": "ICU(1-8床)", "unit": "", "code": "", "highlight": false }
+    ]
+  },
+  {
+    "id": "24",
+    "dept": "急重症",
+    "np": "楊之育",
+    "np_code": "*1377",
+    "ext": "2215",
+    "doctors": [
+      { "name": "ICU(9-17床)", "unit": "", "code": "", "highlight": false }
+    ]
+  },
+  {
+    "id": "25",
+    "dept": "急重症",
+    "np": "林美君",
+    "np_code": "*1261",
+    "ext": "2535",
+    "doctors": [
+      { "name": "RCW 20床", "unit": "", "code": "", "highlight": false }
+    ]
+  },
+  {
+    "id": "26",
+    "dept": "急重症",
+    "np": "蔡淑暖",
+    "np_code": "*1398",
+    "ext": "2533",
+    "doctors": [
+      { "name": "RCC 10床", "unit": "", "code": "", "highlight": false }
+    ]
+  },
+  {
+    "id": "27",
+    "dept": "復健科",
+    "np": "范伊萱",
+    "np_code": "*1287",
+    "ext": "7941",
+    "doctors": [
+      { "name": "林昭宏", "unit": "", "code": "*1364", "highlight": false },
+      { "name": "廖宜新", "unit": "", "code": "*1304", "highlight": false }
+    ]
+  },
+  {
+    "id": "28",
+    "dept": "精神科",
+    "np": "張純純",
+    "np_code": "*1305",
+    "ext": "5004",
+    "doctors": [
+      { "name": "梁孫源", "unit": "", "code": "*1109", "highlight": false }
+    ]
+  },
+  {
+    "id": "29",
+    "dept": "精神科",
+    "np": "林采婕",
+    "np_code": "*1296",
+    "ext": "5005",
+    "doctors": [
+      { "name": "李景嶽", "unit": "", "code": "*1204", "highlight": false }
+    ]
+  },
+  {
+    "id": "30",
+    "dept": "精神科",
+    "np": "許橞霓",
+    "np_code": "*1372",
+    "ext": "5004",
+    "doctors": [
+      { "name": "蕭銘鴻", "unit": "", "code": "*1108", "highlight": false }
+    ]
+  },
+  {
+    "id": "31",
+    "dept": "精神科",
+    "np": "王瓊慧",
+    "np_code": "*1306",
+    "ext": "5006",
+    "doctors": [
+      { "name": "王鴻松", "unit": "", "code": "*1265", "highlight": false }
+    ]
+  },
+  {
+    "id": "32",
+    "dept": "精神科",
+    "np": "廖敏杏",
+    "np_code": "*1308",
+    "ext": "5005",
+    "doctors": [
+      { "name": "陳羿行", "unit": "", "code": "*1224", "highlight": false }
+    ]
+  },
+  {
+    "id": "33",
+    "dept": "精神科",
+    "np": "梁鈞貿",
+    "np_code": "*1314",
+    "ext": "5006",
+    "doctors": [
+      { "name": "葉騰尹", "unit": "", "code": "*1291", "highlight": false }
+    ]
+  },
+  {
+    "id": "34",
+    "dept": "NP幹部",
+    "np": "章明惠",
+    "np_code": "*1277",
+    "ext": "7063",
+    "doctors": [
+      { "name": "專科護理師 護理長", "unit": "", "code": "*1277", "highlight": false }
+    ]
+  },
+  {
+    "id": "35",
+    "dept": "NP幹部",
+    "np": "吳美英",
+    "np_code": "",
+    "ext": "8932",
+    "doctors": [
+      { "name": "專科護理師 助理", "unit": "", "code": "", "highlight": false }
+    ]
+  }
+];
+    const EXT_DATA = [{"id":1,"floor":"8F","category":"行政處室","department":"8F院長室","name":"院長室","ext":"8801/8807"},{"id":2,"floor":"8F","category":"行政處室","department":"8F院長室","name":"副院長室","ext":"8802"},{"id":3,"floor":"8F","category":"行政處室","department":"8F院長室","name":"秘書室","ext":"8803"},{"id":4,"floor":"8F","category":"行政處室","department":"8F院長室","name":"企劃室","ext":"8821"},{"id":5,"floor":"8F","category":"行政處室","department":"8F院長室","name":"企劃室(盧秋華)","ext":"8812"},{"id":6,"floor":"8F","category":"行政處室","department":"8F院長室","name":"企劃室(廖雪宜)","ext":"8813"},{"id":7,"floor":"8F","category":"行政處室","department":"8F院長室","name":"企劃室(周采頻)","ext":"8814"},{"id":8,"floor":"8F","category":"行政處室","department":"8F院長室","name":"管理中心","ext":"8816"},{"id":9,"floor":"8F","category":"行政處室","department":"8F  公關行銷","name":"公關行銷主任","ext":"8831"},{"id":10,"floor":"8F","category":"行政處室","department":"8F  公關行銷","name":"公關行銷","ext":"8832"},{"id":11,"floor":"8F","category":"行政處室","department":"8F  公關行銷","name":"公關行銷","ext":"8833"},{"id":12,"floor":"8F","category":"行政處室","department":"8F  公關行銷","name":"公關行銷","ext":"8834"},{"id":13,"floor":"8F","category":"行政處室","department":"8F  品管中心","name":"品管中心","ext":"8842"},{"id":14,"floor":"8F","category":"行政處室","department":"8F  品管中心","name":"品管中心","ext":"8843"},{"id":15,"floor":"8F","category":"行政處室","department":"8F  品管中心","name":"品管中心","ext":"8844"},{"id":16,"floor":"8F","category":"行政處室","department":"8F  品管中心","name":"品管中心","ext":"8845"},{"id":17,"floor":"8F","category":"行政處室","department":"8F  醫教中心","name":"醫教中心","ext":"8852"},{"id":18,"floor":"8F","category":"行政處室","department":"8F  醫教中心","name":"醫教中心","ext":"8853"},{"id":19,"floor":"8F","category":"行政處室","department":"8F  醫教中心","name":"醫教中心","ext":"8855"},{"id":20,"floor":"8F","category":"行政處室","department":"8F  長照中心辦公室","name":"居家護理師","ext":"7931/7932"},{"id":21,"floor":"8F","category":"行政處室","department":"8F  長照中心辦公室","name":"長照失智","ext":"7930"},{"id":22,"floor":"8F","category":"行政處室","department":"8F  長照中心辦公室","name":"長照護理長","ext":"8062"},{"id":23,"floor":"8F","category":"行政處室","department":"8F  長照中心辦公室","name":"長照中心","ext":"7933/7922"},{"id":24,"floor":"8F","category":"藥劑營養衛教","department":"8F  長照中心辦公室","name":"社區個管/書記","ext":"7921/7923"},{"id":25,"floor":"8F","category":"行政處室","department":"8F  長照中心辦公室","name":"出院準備","ext":"6531/6532"},{"id":26,"floor":"8F","category":"行政處室","department":"8F  長照中心辦公室","name":"交通接送/護理師","ext":"8061"},{"id":27,"floor":"8F","category":"行政處室","department":"8F  長照中心辦公室","name":"行政助理","ext":"8063"},{"id":28,"floor":"8F","category":"公共與後勤","department":"8F  長照中心辦公室","name":"長照中心司機休息室","ext":"4571"},{"id":29,"floor":"8F","category":"行政處室","department":"8F 職業衛生安全管理室","name":"職安室 主任","ext":"8891"},{"id":30,"floor":"8F","category":"行政處室","department":"8F 職業衛生安全管理室","name":"勞安/職護","ext":"8892/8893"},{"id":31,"floor":"8F","category":"行政處室","department":"8F  總務室","name":"總務室  主任","ext":"8701"},{"id":32,"floor":"8F","category":"行政處室","department":"8F  總務室","name":"副主任","ext":"8702"},{"id":33,"floor":"8F","category":"行政處室","department":"總務室 採購組","name":"採購組  組長","ext":"8711"},{"id":34,"floor":"8F","category":"行政處室","department":"總務室 採購組","name":"採購組(規格組)","ext":"8711/8712"},{"id":35,"floor":"8F","category":"行政處室","department":"總務室 採購組","name":"採購組(招標組)","ext":"8716/8717/8723"},{"id":36,"floor":"8F","category":"行政處室","department":"總務室 採購組","name":"採購組(履約管理組)","ext":"8703/8727/8728"},{"id":37,"floor":"8F","category":"行政處室","department":"總務室 採購組","name":"採購組(一般小額採購)","ext":"8713"},{"id":38,"floor":"8F","category":"藥劑營養衛教","department":"總務室 採購組","name":"採購組(藥品、衛材小額採購)","ext":"8727"},{"id":39,"floor":"8F","category":"行政處室","department":"總務室 採購組","name":"採購組(修繕小額採購)","ext":"8715"},{"id":40,"floor":"8F","category":"行政處室","department":"總務室 採購組","name":"採購組(儀器、勞務小額採購)","ext":"8728"},{"id":41,"floor":"8F","category":"行政處室","department":"總務室 採購組","name":"採購登記","ext":"8723"},{"id":42,"floor":"8F","category":"行政處室","department":"總務室 庶務組","name":"出納","ext":"8721"},{"id":43,"floor":"8F","category":"行政處室","department":"總務室 庶務組","name":"薪資管理","ext":"8722"},{"id":44,"floor":"8F","category":"行政處室","department":"總務室 庶務組","name":"外包","ext":"8729"},{"id":45,"floor":"8F","category":"行政處室","department":"總務室 庶務組","name":"財產","ext":"8726"},{"id":46,"floor":"8F","category":"行政處室","department":"總務室 庶務組","name":"檔管","ext":"8724"},{"id":47,"floor":"8F","category":"行政處室","department":"總務室 庶務組","name":"收發公文","ext":"8725"},{"id":48,"floor":"8F","category":"行政處室","department":"總務室 庶務組","name":"總務室傳送","ext":"7206"},{"id":49,"floor":"8F","category":"行政處室","department":"總務室 倉管組","name":"庫房(衛材)","ext":"8731"},{"id":50,"floor":"8F","category":"行政處室","department":"總務室 倉管組","name":"庫房(物品)","ext":"8732"},{"id":51,"floor":"8F","category":"行政處室","department":"總務室 倉管組","name":"衛材庫房","ext":"8733"},{"id":52,"floor":"8F","category":"公共與後勤","department":"總務室 工務組","name":"工務組 組長","ext":"8751"},{"id":53,"floor":"8F","category":"公共與後勤","department":"總務室 工務組","name":"醫工組","ext":"8752/8754"},{"id":54,"floor":"8F","category":"公共與後勤","department":"總務室 工務組","name":"工務組 辦公室","ext":"8753/8755/8758/8760"},{"id":55,"floor":"8F","category":"公共與後勤","department":"總務室 工務組","name":"工務組 中控室","ext":"8756"},{"id":56,"floor":"8F","category":"公共與後勤","department":"總務室 工務組","name":"工務組 值班室","ext":"8750"},{"id":57,"floor":"8F","category":"公共與後勤","department":"總務室 工務組","name":"污水處理廠","ext":"8757"},{"id":58,"floor":"8F","category":"行政處室","department":"8F  資訊室","name":"資訊室  主任","ext":"8601"},{"id":59,"floor":"8F","category":"行政處室","department":"8F  資訊室","name":"組長","ext":"8600"},{"id":60,"floor":"8F","category":"行政處室","department":"8F  資訊室","name":"資訊室","ext":"8602/8603/8604/8605/8606"},{"id":61,"floor":"8F","category":"行政處室","department":"8F  主計室","name":"主計室  主任","ext":"8501"},{"id":62,"floor":"8F","category":"行政處室","department":"8F  主計室","name":"統計/成本會計","ext":"8502"},{"id":63,"floor":"8F","category":"行政處室","department":"8F  主計室","name":"日報表/營運計畫","ext":"8503"},{"id":64,"floor":"8F","category":"行政處室","department":"8F  主計室","name":"會計報告/傳票","ext":"8504"},{"id":65,"floor":"8F","category":"行政處室","department":"8F  主計室","name":"審核","ext":"8505"},{"id":66,"floor":"8F","category":"行政處室","department":"8F  主計室","name":"財務分析","ext":"8506"},{"id":67,"floor":"8F","category":"行政處室","department":"8F  主計室","name":"綜合","ext":"8507"},{"id":68,"floor":"8F","category":"行政處室","department":"8F  政風室","name":"政風室  主任","ext":"8301"},{"id":69,"floor":"8F","category":"行政處室","department":"8F  政風室","name":"專員","ext":"8302"},{"id":70,"floor":"8F","category":"行政處室","department":"8F  人事室","name":"人事室  主任","ext":"8201"},{"id":71,"floor":"8F","category":"行政處室","department":"8F  人事室","name":"獎勵金/薪資","ext":"8202"},{"id":72,"floor":"8F","category":"行政處室","department":"8F  人事室","name":"甄審","ext":"8203"},{"id":73,"floor":"8F","category":"行政處室","department":"8F  人事室","name":"福利/撫卹/差勤/國旅","ext":"8204"},{"id":74,"floor":"8F","category":"行政處室","department":"8F  人事室","name":"職業登記/勞健保","ext":"8205"},{"id":75,"floor":"8F","category":"行政處室","department":"8F  人事室","name":"留停/訓練","ext":"8206"},{"id":76,"floor":"8F","category":"行政處室","department":"8F  人事室","name":"約用應徵/報到","ext":"8207"},{"id":77,"floor":"8F","category":"行政處室","department":"8F  護理部","name":"護理部 主任","ext":"8101"},{"id":78,"floor":"8F","category":"行政處室","department":"8F  護理部","name":"護理部 督導","ext":"8102/8103/8104"},{"id":79,"floor":"8F","category":"行政處室","department":"8F  護理部","name":"護理部 辦公室","ext":"8105"},{"id":81,"floor":"8F","category":"行政處室","department":"8F  醫務助理辦公室","name":"外科部 醫務助理","ext":"8931"},{"id":82,"floor":"8F","category":"行政處室","department":"8F  醫務助理辦公室","name":"重症/長照/精神 醫務助理","ext":"8932"},{"id":83,"floor":"8F","category":"行政處室","department":"8F  醫務助理辦公室","name":"內科部 醫務助理","ext":"8933"},{"id":84,"floor":"8F","category":"行政處室","department":"員工專線","name":"員工咨詢專線","ext":"8585"},{"id":85,"floor":"8F","category":"公共與後勤","department":"8F會議室","name":"八樓大(小)會議室","ext":"8700/8710"},{"id":86,"floor":"2F","category":"公共與後勤","department":"2F圖書室/會議室","name":"大講堂","ext":"8720"},{"id":87,"floor":"2F","category":"公共與後勤","department":"2F圖書室/會議室","name":"二樓百人會議室","ext":"8730"},{"id":88,"floor":"2F","category":"公共與後勤","department":"2F圖書室/會議室","name":"圖書室","ext":"8856/8857"},{"id":89,"floor":"8F","category":"行政處室","department":"8F 醫師辦公室","name":"醫師辦公室","ext":"2601"},{"id":90,"floor":"B1F","category":"公共與後勤","department":"其他","name":"洗衣室","ext":"4511/4512"},{"id":91,"floor":"B1F","category":"公共與後勤","department":"其他","name":"清潔/傳送辦公室","ext":"4521/4522/4523"},{"id":92,"floor":"B1F","category":"公共與後勤","department":"其他","name":"往生室","ext":"4531"},{"id":93,"floor":"1F","category":"公共與後勤","department":"其他","name":"中庭咖啡吧","ext":"4551"},{"id":94,"floor":"1F","category":"公共與後勤","department":"其他","name":"維康醫療用品","ext":"4561"},{"id":95,"floor":"B1F","category":"行政處室","department":"B1F醫行室申報組","name":"行政襄辦","ext":"4121"},{"id":96,"floor":"B1F","category":"行政處室","department":"B1F醫行室申報組","name":"事前審查","ext":"4125"},{"id":97,"floor":"B1F","category":"門診與櫃檯","department":"B1F醫行室申報組","name":"門診申報","ext":"4123/4127"},{"id":98,"floor":"B1F","category":"行政處室","department":"B1F醫行室申報組","name":"住院申報","ext":"4122/4124/4126"},{"id":99,"floor":"B1F","category":"行政處室","department":"B1F醫行室申報組","name":"綜合(衛材/設定)","ext":"4128"},{"id":100,"floor":"B1F","category":"行政處室","department":"B1F醫行室申報組","name":"醫師審查室","ext":"4120"},{"id":101,"floor":"B1F","category":"行政處室","department":"B1F 醫行室檔案組","name":"組長","ext":"4111"},{"id":102,"floor":"B1F","category":"行政處室","department":"B1F 醫行室檔案組","name":"疾病分類","ext":"4112/4113"},{"id":103,"floor":"B1F","category":"行政處室","department":"B1F 醫行室檔案組","name":"癌症登記","ext":"4114"},{"id":104,"floor":"B1F","category":"行政處室","department":"B1F 醫行室檔案組","name":"病歷出庫區/檔區/病歷質量審","ext":"4115/4116/4117"},{"id":105,"floor":"B1F","category":"行政處室","department":"B1F 醫行室檔案組","name":"病歷入庫借閱區","ext":"4100"},{"id":106,"floor":"B1F","category":"藥劑營養衛教","department":"B1F  營養室","name":"營養室主任","ext":"4201"},{"id":107,"floor":"B1F","category":"藥劑營養衛教","department":"B1F  營養室","name":"營養室辦公室","ext":"4202/4203/4204"},{"id":108,"floor":"B1F","category":"藥劑營養衛教","department":"B1F  營養室","name":"管灌間","ext":"4221"},{"id":109,"floor":"B1F","category":"醫事與檢查","department":"B1F  放射腫瘤科","name":"放射腫瘤科主任","ext":"4301"},{"id":110,"floor":"B1F","category":"醫事與檢查","department":"B1F  放射腫瘤科","name":"放射腫瘤中心櫃台","ext":"4302/4303"},{"id":111,"floor":"B1F","category":"門診與櫃檯","department":"B1F  放射腫瘤科","name":"51診","ext":"4304"},{"id":402,"floor":"B1F","category":"門診與櫃檯","department":"B1F  放射腫瘤科","name":"血液腫瘤科(52診)","ext":"4305"},{"id":112,"floor":"B1F","category":"醫事與檢查","department":"B1F  放射腫瘤科","name":"醫師辦公室/討論室","ext":"4306/4307"},{"id":113,"floor":"B1F","category":"醫事與檢查","department":"B1F  放射腫瘤科","name":"直加控制室/接近控制室/化學治療室","ext":"4308/4309/4310"},{"id":114,"floor":"B1F","category":"醫事與檢查","department":"B1F  放射腫瘤科","name":"直加控制室/治療計畫室/模型製作室","ext":"4300/4311/4312"},{"id":115,"floor":"B1F","category":"行政處室","department":"B1F  供應室","name":"供應室辦公室","ext":"4411/4412"},{"id":116,"floor":"B1F","category":"行政處室","department":"B1F  供應室","name":"供應室","ext":"4413/4414/4415"},{"id":117,"floor":"B1F","category":"行政處室","department":"B1 健康中心","name":"報到櫃台","ext":"3916/3917/3918/3919"},{"id":118,"floor":"B1F","category":"行政處室","department":"B1 健康中心","name":"批價","ext":"3915"},{"id":119,"floor":"B1F","category":"醫事與檢查","department":"B1 健康中心","name":"一般體檢內科檢查室","ext":"3910"},{"id":120,"floor":"B1F","category":"住院病房","department":"B1 健康中心","name":"體檢護理站","ext":"3911"},{"id":121,"floor":"B1F","category":"行政處室","department":"B1 健康中心","name":"健康中心抽血櫃檯","ext":"3912"},{"id":122,"floor":"1F","category":"門診與櫃檯","department":"1F 門診中心","name":"一般/神經內科(1診)","ext":"1001"},{"id":123,"floor":"1F","category":"門診與櫃檯","department":"1F 門診中心","name":"肝膽腸胃科(2診)","ext":"1002"},{"id":124,"floor":"1F","category":"門診與櫃檯","department":"1F 門診中心","name":"胸腔內科(3診)/(5診)","ext":"1003/1005"},{"id":125,"floor":"1F","category":"門診與櫃檯","department":"1F 門診中心","name":"皮膚科/胸外(6診)","ext":"1006"},{"id":126,"floor":"1F","category":"門診與櫃檯","department":"1F 門診中心","name":"免疫風濕(7診)","ext":"1007"},{"id":127,"floor":"1F","category":"門診與櫃檯","department":"1F 門診中心","name":"家醫科/血腫/代謝(8診)","ext":"1008"},{"id":128,"floor":"1F","category":"門診與櫃檯","department":"1F 門診中心","name":"高年科/血腫(9診)","ext":"1009"},{"id":129,"floor":"1F","category":"門診與櫃檯","department":"1F 門診中心","name":"心臟內科(6/11/12診)","ext":"1006/1011/1012"},{"id":130,"floor":"1F","category":"門診與櫃檯","department":"1F 門診中心","name":"外科/疼痛科(13診)","ext":"1013"},{"id":131,"floor":"1F","category":"門診與櫃檯","department":"1F 門診中心","name":"整形外科(15診)","ext":"1015"},{"id":132,"floor":"1F","category":"門診與櫃檯","department":"1F 門診中心","name":"心臟外科(16診)","ext":"1016"},{"id":133,"floor":"1F","category":"門診與櫃檯","department":"1F 門診中心","name":"骨科(17診)","ext":"1017"},{"id":134,"floor":"1F","category":"門診與櫃檯","department":"1F 門診中心","name":"泌尿科(18診)","ext":"1018"},{"id":135,"floor":"1F","category":"門診與櫃檯","department":"1F 門診中心","name":"眼科(20診)/(21診)","ext":"1020/1021"},{"id":136,"floor":"1F","category":"門診與櫃檯","department":"1F 門診中心","name":"耳鼻喉科(22診)/聽力室","ext":"1022/1851/1852"},{"id":137,"floor":"1F","category":"門診與櫃檯","department":"1F 門診中心","name":"牙科(23診)","ext":"1023"},{"id":138,"floor":"1F","category":"門診與櫃檯","department":"1F 門診中心","name":"復健科(25診)","ext":"1025"},{"id":139,"floor":"1F","category":"門診與櫃檯","department":"1F 門診中心","name":"精神科門診(26/27診)","ext":"1026/1027"},{"id":140,"floor":"1F","category":"門診與櫃檯","department":"1F 門診中心","name":"小兒科(28診)","ext":"1028"},{"id":141,"floor":"1F","category":"門診與櫃檯","department":"1F 門診中心","name":"婦產科(29診)/婦產科櫃檯","ext":"1029/1441"},{"id":142,"floor":"1F","category":"門診與櫃檯","department":"1F 門診中心","name":"乳房外科(30診)","ext":"1030"},{"id":143,"floor":"1F","category":"門診與櫃檯","department":"1F 門診中心","name":"兒童心智科/兒童發展評估(31診)","ext":"1031"},{"id":144,"floor":"1F","category":"門診與櫃檯","department":"1F 門診中心","name":"中醫部(35診)(36診)","ext":"1035/1036"},{"id":145,"floor":"1F","category":"門診與櫃檯","department":"1F 門診中心","name":"神經外科(37/38診)","ext":"1037/1038"},{"id":146,"floor":"1F","category":"門診與櫃檯","department":"1F 門診中心","name":"感染科(39診)","ext":"1039"},{"id":147,"floor":"1F","category":"門診與櫃檯","department":"1F 門診中心","name":"腎臟內科(88診)","ext":"1088"},{"id":148,"floor":"1F","category":"門診與櫃檯","department":"1F 門診中心","name":"碎石中心","ext":"1019"},{"id":149,"floor":"1F","category":"門診與櫃檯","department":"1F 門診中心","name":"美沙冬各管師(患者投藥)","ext":"1040"},{"id":150,"floor":"1F","category":"門診與櫃檯","department":"1F 門診中心","name":"美沙冬特診","ext":"1034"},{"id":151,"floor":"1F","category":"門診與櫃檯","department":"1F 門診中心","name":"","ext":"1050"},{"id":152,"floor":"1F","category":"門診與櫃檯","department":"1F 門診中心","name":"","ext":"1060/1061"},{"id":153,"floor":"1F","category":"門診與櫃檯","department":"1F 門診中心","name":"幸福門診","ext":"1070"},{"id":154,"floor":"1F","category":"門診與櫃檯","department":"1F 批掛處","name":"醫行室主任","ext":"1101"},{"id":155,"floor":"1F","category":"門診與櫃檯","department":"1F 批掛處","name":"醫行室副主任","ext":"1102"},{"id":156,"floor":"1F","category":"門診與櫃檯","department":"1F 批掛處","name":"門診批價處","ext":"1111/1112/1113/1114/1115"},{"id":157,"floor":"1F","category":"門診與櫃檯","department":"1F 批掛處","name":"出院櫃檯","ext":"1116"},{"id":158,"floor":"1F","category":"門診與櫃檯","department":"1F 批掛處","name":"住院櫃台","ext":"1117"},{"id":159,"floor":"1F","category":"門診與櫃檯","department":"1F 批掛處","name":"門診批掛處","ext":"1118"},{"id":160,"floor":"1F","category":"門診與櫃檯","department":"1F 批掛處","name":"病歷收發室","ext":"1120"},{"id":161,"floor":"1F","category":"門診與櫃檯","department":"1F 批掛處","name":"門診組長/催繳/綜合","ext":"1121/1122/1123"},{"id":162,"floor":"1F","category":"門診與櫃檯","department":"1F 批掛處","name":"復健科掛號櫃台","ext":"1131"},{"id":163,"floor":"1F","category":"門診與櫃檯","department":"1F 批掛處","name":"精神科櫃檯","ext":"1141"},{"id":164,"floor":"1F","category":"藥劑營養衛教","department":"1F /2F 衛教室","name":"個管師辦公室(組長)","ext":"1201"},{"id":165,"floor":"1F","category":"藥劑營養衛教","department":"1F /2F 衛教室","name":"個管師辦公室(行政助理)","ext":"1209/1220"},{"id":166,"floor":"1F","category":"藥劑營養衛教","department":"1F /2F 衛教室","name":"書記","ext":"1210"},{"id":167,"floor":"1F","category":"藥劑營養衛教","department":"1F /2F 衛教室","name":"衛教室櫃台","ext":"1205"},{"id":168,"floor":"1F","category":"藥劑營養衛教","department":"1F /2F 衛教室","name":"糖尿病個管師","ext":"1202/1203/1206"},{"id":169,"floor":"1F","category":"藥劑營養衛教","department":"1F /2F 衛教室","name":"腎臟病個管師","ext":"1207/1208"},{"id":170,"floor":"1F","category":"藥劑營養衛教","department":"1F /2F 衛教室","name":"營養衛教","ext":"1204"},{"id":171,"floor":"1F","category":"藥劑營養衛教","department":"1F /2F 衛教室","name":"安寧/腫瘤個管師","ext":"1211/1212"},{"id":172,"floor":"1F","category":"藥劑營養衛教","department":"1F /2F 衛教室","name":"肝病個管師","ext":"1213/1214"},{"id":173,"floor":"1F","category":"藥劑營養衛教","department":"1F /2F 衛教室","name":"戒菸/氣喘衛教","ext":"1215"},{"id":174,"floor":"1F","category":"藥劑營養衛教","department":"1F /2F 衛教室","name":"骨鬆/腦中風/愛滋/社區個管師","ext":"1216/1217/1218/1219"},{"id":175,"floor":"1F","category":"藥劑營養衛教","department":"1F /2F 衛教室","name":"預防保健中心/篩檢個管師","ext":"1221/1222"},{"id":403,"floor":"6F","category":"藥劑營養衛教","department":"6F 安寧個管師","name":"安寧個管師","ext":"6601"},{"id":177,"floor":"1F","category":"醫事與檢查","department":"1F醫事檢驗科","name":"醫事檢驗科主任","ext":"1301"},{"id":178,"floor":"1F","category":"醫事與檢查","department":"1F醫事檢驗科","name":"TB實驗室","ext":"1302/1303"},{"id":179,"floor":"1F","category":"醫事與檢查","department":"1F醫事檢驗科","name":"醫事檢驗科值班室","ext":"1312"},{"id":180,"floor":"1F","category":"醫事與檢查","department":"1F醫事檢驗科","name":"生化1/生化2/血庫/血液組","ext":"1313/1314/1315/1316"},{"id":181,"floor":"1F","category":"醫事與檢查","department":"1F醫事檢驗科","name":"抽血櫃檯(血液、鏡檢組)","ext":"1317"},{"id":183,"floor":"1F","category":"門診與櫃檯","department":"顧客服務中心/\n門診辦公室","name":"門診(護理長)","ext":"1401"},{"id":184,"floor":"1F","category":"門診與櫃檯","department":"顧客服務中心/\n門診辦公室","name":"住院服務中心/住院組","ext":"1411/1412/1413"},{"id":185,"floor":"1F","category":"門診與櫃檯","department":"顧客服務中心/\n門診辦公室","name":"門診注射室","ext":"1421/1422"},{"id":186,"floor":"1F","category":"門診與櫃檯","department":"顧客服務中心/\n門診辦公室","name":"兒童發展評估辦公室/櫃台","ext":"1431/1432"},{"id":187,"floor":"1F","category":"門診與櫃檯","department":"顧客服務中心/\n門診辦公室","name":"鑑定室","ext":"1461"},{"id":188,"floor":"1F","category":"門診與櫃檯","department":"顧客服務中心/\n門診辦公室","name":"婦產科櫃台","ext":"1441"},{"id":189,"floor":"1F","category":"門診與櫃檯","department":"顧客服務中心/\n門診辦公室","name":"哺乳室","ext":"1400"},{"id":190,"floor":"1F","category":"行政處室","department":"1F  社工室","name":"社服室 主任","ext":"3401"},{"id":191,"floor":"1F","category":"行政處室","department":"1F  社工室","name":"社工人員","ext":"3402/3403/3404"},{"id":192,"floor":"1F","category":"行政處室","department":"1F  社工室","name":"身心障礙/來賓抱怨讚美專線","ext":"3405"},{"id":193,"floor":"1F","category":"行政處室","department":"1F  社工室","name":"會談室","ext":"3400"},{"id":194,"floor":"1F","category":"門診與櫃檯","department":"1F  轉診中心","name":"聯合服務台","ext":"1455/3321"},{"id":195,"floor":"1F","category":"門診與櫃檯","department":"1F  轉診中心","name":"轉診中心","ext":"1451/1452"},{"id":196,"floor":"1F","category":"門診與櫃檯","department":"1F  轉診中心","name":"社區醫療","ext":"1453/1454"},{"id":197,"floor":"1F","category":"醫事與檢查","department":"1F 復健科","name":"復健科 主任","ext":"1501"},{"id":199,"floor":"1F","category":"醫事與檢查","department":"1F 復健科","name":"電療室","ext":"1511"},{"id":200,"floor":"1F","category":"醫事與檢查","department":"1F 復健科","name":"復健職能治療","ext":"1521"},{"id":201,"floor":"1F","category":"醫事與檢查","department":"1F 復健科","name":"語言治療室(ST)","ext":"1524/1525/1526/1527/1528"},{"id":202,"floor":"1F","category":"醫事與檢查","department":"1F 復健科","name":"物理治療室","ext":"1530/1531/1532/1533"},{"id":203,"floor":"1F","category":"醫事與檢查","department":"1F 復健科","name":"骨科治療室","ext":"1534"},{"id":204,"floor":"1F","category":"醫事與檢查","department":"1F 復健科","name":"運動治療室","ext":"1535"},{"id":205,"floor":"1F","category":"醫事與檢查","department":"1F 復健科","name":"小兒職能治療室","ext":"1536"},{"id":206,"floor":"1F","category":"醫事與檢查","department":"1F 復健科","name":"腹膜製作室","ext":"1537"},{"id":207,"floor":"1F","category":"醫事與檢查","department":"1F 復健科","name":"感統室","ext":"1538"},{"id":208,"floor":"1F","category":"醫事與檢查","department":"1F  放射科","name":"放射科主任辦公室","ext":"1601/1607"},{"id":209,"floor":"1F","category":"醫事與檢查","department":"1F  放射科","name":"醫師辦公室","ext":"1602"},{"id":210,"floor":"1F","category":"醫事與檢查","department":"1F  放射科","name":"放射科組長","ext":"1603"},{"id":404,"floor":"1F","category":"醫事與檢查","department":"1F  放射科","name":"MRI室","ext":"1604"},{"id":211,"floor":"1F","category":"醫事與檢查","department":"1F  放射科","name":"X-光登記室","ext":"1605/1606"},{"id":212,"floor":"1F","category":"醫事與檢查","department":"1F  放射科","name":"PACS/CT-1/CT-2/MRI室","ext":"1611/1612/1613"},{"id":213,"floor":"1F","category":"醫事與檢查","department":"1F  放射科","name":"骨質密度室及第九攝影室","ext":"1614"},{"id":214,"floor":"1F","category":"醫事與檢查","department":"1F  放射科","name":"乳房攝影(mamo)/走廊","ext":"1615/1616"},{"id":215,"floor":"1F","category":"醫事與檢查","department":"1F  放射科","name":"特殊攝影室","ext":"1617"},{"id":216,"floor":"1F","category":"醫事與檢查","department":"1F  放射科","name":"MRI注射室","ext":"1618"},{"id":217,"floor":"1F","category":"藥劑營養衛教","department":"1F / B1F 藥劑科","name":"主任辦公室","ext":"1701"},{"id":218,"floor":"1F","category":"藥劑營養衛教","department":"1F / B1F 藥劑科","name":"總藥師","ext":"1700"},{"id":219,"floor":"1F","category":"藥劑營養衛教","department":"1F / B1F 藥劑科","name":"調劑組長","ext":"1700"},{"id":220,"floor":"1F","category":"門診與櫃檯","department":"1F / B1F 藥劑科","name":"門診藥局","ext":"1712/1713"},{"id":221,"floor":"1F","category":"藥劑營養衛教","department":"1F / B1F 藥劑科","name":"住院藥局","ext":"1714/1715"},{"id":222,"floor":"1F","category":"藥劑營養衛教","department":"1F / B1F 藥劑科","name":"中醫藥局","ext":"1718"},{"id":223,"floor":"1F","category":"藥劑營養衛教","department":"1F / B1F 藥劑科","name":"藥物諮詢室/住院發藥櫃台","ext":"1716/1717"},{"id":224,"floor":"1F","category":"藥劑營養衛教","department":"1F / B1F 藥劑科","name":"臨床組長/臨床藥師","ext":"1721/1722"},{"id":225,"floor":"1F","category":"藥劑營養衛教","department":"1F / B1F 藥劑科","name":"藥庫組長 /藥庫","ext":"1731/1732/1733"},{"id":226,"floor":"1F","category":"藥劑營養衛教","department":"1F / B1F 藥劑科","name":"MDR藥師/化療室","ext":"1711/1734"},{"id":227,"floor":"1F","category":"醫事與檢查","department":"1F  ㄧ般檢查室","name":"檢查室主任/排程櫃台","ext":"1801/1802"},{"id":228,"floor":"1F","category":"醫事與檢查","department":"1F  ㄧ般檢查室","name":"胃鏡室/腹部超音波/內視鏡室1/恢復室","ext":"1811/1812/1815/1813"},{"id":229,"floor":"1F","category":"醫事與檢查","department":"1F  ㄧ般檢查室","name":"24H心電圖室/心臟超音波室.頸超室","ext":"1821/1822"},{"id":230,"floor":"1F","category":"醫事與檢查","department":"1F  ㄧ般檢查室","name":"腦波室","ext":"1831"},{"id":231,"floor":"1F","category":"醫事與檢查","department":"1F  ㄧ般檢查室","name":"肌電圖室","ext":"1832"},{"id":232,"floor":"1F","category":"醫事與檢查","department":"1F  ㄧ般檢查室","name":"(預留)","ext":"1833"},{"id":233,"floor":"1F","category":"醫事與檢查","department":"1F  ㄧ般檢查室","name":"肺功能室/支氣管","ext":"1841/1842"},{"id":234,"floor":"1F","category":"醫事與檢查","department":"1F  ㄧ般檢查室","name":"聽力室/喉閃頻檢查室","ext":"1851/1852"},{"id":235,"floor":"1F","category":"醫事與檢查","department":"1F  ㄧ般檢查室","name":"眼科檢查室","ext":"1861/1862"},{"id":236,"floor":"1F","category":"醫事與檢查","department":"1F  ㄧ般檢查室","name":"泌尿科尿動力","ext":"1871"},{"id":237,"floor":"1F","category":"急重症與手術","department":"1F  急診室","name":"急診護理長辦公室","ext":"1901"},{"id":238,"floor":"1F","category":"急重症與手術","department":"1F  急診室","name":"急診室護理站","ext":"1911/1912/1913"},{"id":239,"floor":"1F","category":"急重症與手術","department":"1F  急診室","name":"檢傷分類處","ext":"1921"},{"id":240,"floor":"1F","category":"急重症與手術","department":"1F  急診室","name":"急診掛號處/夜間總機","ext":"1922/1924"},{"id":241,"floor":"1F","category":"急重症與手術","department":"1F  急診室","name":"急診醫師值班室","ext":"1900"},{"id":242,"floor":"1F","category":"急重症與手術","department":"1F  急診室","name":"保全","ext":"1919"},{"id":243,"floor":"2F","category":"急重症與手術","department":"2F 手術室","name":"開刀房護理長辦公室","ext":"2101/2102"},{"id":405,"floor":"2F","category":"急重症與手術","department":"手術室","name":"開刀房值班室","ext":"2100"},{"id":244,"floor":"2F","category":"急重症與手術","department":"2F 手術室","name":"開刀房護理站","ext":"2111/2112/2113"},{"id":245,"floor":"2F","category":"急重症與手術","department":"2F 手術室","name":"開刀房1.2.3.5","ext":"2121/2122/2123/2125"},{"id":246,"floor":"2F","category":"急重症與手術","department":"2F 手術室","name":"開刀房6.8.9.10","ext":"2126/2128/2129/2130"},{"id":247,"floor":"2F","category":"急重症與手術","department":"2F 手術室","name":"打包室","ext":"2127"},{"id":248,"floor":"2F","category":"急重症與手術","department":"2F 手術室","name":"開刀房休息室/會議室/更衣室","ext":"2131/2132/2133"},{"id":249,"floor":"2F","category":"急重症與手術","department":"2F 手術室","name":"開刀房庫房","ext":"2134"},{"id":250,"floor":"2F","category":"急重症與手術","department":"2F 手術室","name":"家屬休息室","ext":"2140"},{"id":251,"floor":"2F","category":"急重症與手術","department":"2F麻醉科","name":"麻醉科主任/醫師值班室","ext":"2151/2150"},{"id":252,"floor":"2F","category":"急重症與手術","department":"2F麻醉科","name":"麻醉科護理長辦公室/醫師值班室","ext":"2161/2165"},{"id":253,"floor":"2F","category":"急重症與手術","department":"2F麻醉科","name":"麻醉後恢復室","ext":"2171/2172/2173"},{"id":254,"floor":"2F","category":"急重症與手術","department":"2F麻醉科","name":"麻醉醫師辦公室","ext":"2181/2182"},{"id":255,"floor":"2F","category":"急重症與手術","department":"2F  第1加護病房","name":"內科加護病房護理長","ext":"2211"},{"id":256,"floor":"2F","category":"急重症與手術","department":"2F  第1加護病房","name":"內科加護病房書記","ext":"2216"},{"id":257,"floor":"2F","category":"急重症與手術","department":"2F  第1加護病房","name":"內科加護病房護理站(1ICU)","ext":"2212/2213/2214"},{"id":258,"floor":"2F","category":"急重症與手術","department":"2F  第1加護病房","name":"內科加護病房護理站(1ICU)","ext":"2215/2217/2218"},{"id":259,"floor":"2F","category":"急重症與手術","department":"2F  第2加護病房","name":"外科加護病房護理長","ext":"2221"},{"id":260,"floor":"2F","category":"急重症與手術","department":"2F  第2加護病房","name":"外科加護病房護理站(2ICU)","ext":"2222/2223/2224/2225"},{"id":261,"floor":"2F","category":"行政處室","department":"2F 洗腎室","name":"護理長辦公室","ext":"2301"},{"id":262,"floor":"2F","category":"行政處室","department":"2F 洗腎室","name":"洗腎室","ext":"2311/2312"},{"id":263,"floor":"2F","category":"藥劑營養衛教","department":"2F 洗腎室","name":"腹膜透析衛教室","ext":"2313"},{"id":264,"floor":"2F","category":"藥劑營養衛教","department":"2F 急重症醫學部","name":"肺結核辦公室(TB個管)","ext":"2425"},{"id":265,"floor":"2F","category":"藥劑營養衛教","department":"2F 急重症醫學部","name":"TB對外專線(TB個管)","ext":"2210"},{"id":266,"floor":"2F","category":"行政處室","department":"2F 醫務秘辦公室","name":"內科醫務秘書辦公室","ext":"2611/2612/2613"},{"id":267,"floor":"2F","category":"行政處室","department":"2F 醫務秘辦公室","name":"外科醫務秘書辦公室","ext":"2621/2622/2623"},{"id":268,"floor":"2F","category":"行政處室","department":"2F  長照人才品管學會","name":"長照人才品管學會","ext":"2966"},{"id":269,"floor":"2F","category":"住院病房","department":"2F  呼吸照護病房/中心","name":"RCW/RCC 護理長","ext":"2521"},{"id":270,"floor":"2F","category":"住院病房","department":"2F  呼吸照護病房/中心","name":"RCW  護理站","ext":"2522/2523"},{"id":271,"floor":"2F","category":"住院病房","department":"2F  呼吸照護病房/中心","name":"RCC  護理站","ext":"2532/2533/2534"},{"id":272,"floor":"2F","category":"急重症與手術","department":"2F心導管室","name":"心臟科主任","ext":"2801"},{"id":273,"floor":"2F","category":"急重症與手術","department":"2F心導管室","name":"心導管室","ext":"2802/2803/2804/2805"},{"id":274,"floor":"2F","category":"醫事與檢查","department":"2F病理科","name":"病理科主任","ext":"2901"},{"id":275,"floor":"2F","category":"醫事與檢查","department":"2F病理科","name":"病理科","ext":"2902/2903/2904"},{"id":276,"floor":"2C","category":"行政處室","department":"2C精神科大樓","name":"2C護理長辦公室","ext":"2001"},{"id":277,"floor":"2C","category":"住院病房","department":"2C精神科大樓","name":"2C病房護理站","ext":"2011/2012"},{"id":278,"floor":"2C","category":"行政處室","department":"2C精神科大樓","name":"精神科心理師","ext":"2021/2022/2023"},{"id":279,"floor":"2C","category":"醫事與檢查","department":"2C精神科大樓","name":"精神科職能治療","ext":"2031/2032/2033"},{"id":280,"floor":"2C","category":"行政處室","department":"2C精神科大樓","name":"精神科社工師/早療","ext":"2041/2042/2043"},{"id":281,"floor":"2C","category":"行政處室","department":"2C精神科大樓","name":"小草廚房","ext":"2051"},{"id":282,"floor":"2C","category":"醫事與檢查","department":"2C精神科大樓","name":"小草復健商店","ext":"2052"},{"id":283,"floor":"2C","category":"行政處室","department":"2C精神科大樓","name":"大活動室","ext":"2367"},{"id":284,"floor":"2C","category":"行政處室","department":"2C精神科大樓","name":"研究室","ext":"2002"},{"id":285,"floor":"2C","category":"行政處室","department":"2C精神科大樓","name":"研究室","ext":"2003"},{"id":286,"floor":"2C","category":"行政處室","department":"2C精神科大樓","name":"研究室","ext":"2004"},{"id":287,"floor":"2C","category":"行政處室","department":"2C精神科大樓","name":"研究室","ext":"2005"},{"id":288,"floor":"2C","category":"行政處室","department":"2C精神科大樓","name":"研究室","ext":"2006"},{"id":289,"floor":"3C","category":"住院病房","department":"3c 精神科病房","name":"精神科主任辦公室","ext":"3001"},{"id":290,"floor":"3C","category":"住院病房","department":"3c 精神科病房","name":"3C護理長辦公室","ext":"3002"},{"id":291,"floor":"3C","category":"住院病房","department":"3c 精神科病房","name":"3C病房護理站","ext":"3003/3004/3005/3006"},{"id":292,"floor":"3C","category":"住院病房","department":"3c 精神科病房","name":"3C病房護理站","ext":"3007/3008/3009"},{"id":293,"floor":"5C","category":"住院病房","department":"5c 精神科病房","name":"5C護理長辦公室","ext":"5001"},{"id":294,"floor":"5C","category":"住院病房","department":"5c 精神科病房","name":"5C病房護理站","ext":"5002/5003"},{"id":295,"floor":"5C","category":"住院病房","department":"5c 精神科病房","name":"精神科專科護理師","ext":"5004/5005/5006"},{"id":296,"floor":"6C","category":"住院病房","department":"6c 精神科病房","name":"6C護理長辦公室","ext":"6001"},{"id":297,"floor":"6C","category":"住院病房","department":"6c 精神科病房","name":"6C病房護理站","ext":"6002/6003"},{"id":298,"floor":"6C","category":"住院病房","department":"6c 精神科病房","name":"6C","ext":"6004/6005"},{"id":299,"floor":"7C","category":"住院病房","department":"7c 精神科病房","name":"7C護理長辦公室","ext":"7001"},{"id":300,"floor":"7C","category":"住院病房","department":"7c 精神科病房","name":"7C病房護理站","ext":"7002/7003/7004"},{"id":301,"floor":"3F","category":"住院病房","department":"3F 3A病房","name":"3A護理長辦公室","ext":"3901"},{"id":302,"floor":"3F","category":"住院病房","department":"3F 3A病房","name":"3A醫師office","ext":"3911/3912"},{"id":303,"floor":"3F","category":"住院病房","department":"3F 3A病房","name":"3A病房護理站/3A嬰兒室","ext":"3902/3903/3941"},{"id":304,"floor":"3F","category":"住院病房","department":"3F 3A病房","name":"3A產房","ext":"3921/3922/3933/3934"},{"id":305,"floor":"3F","category":"住院病房","department":"3F 3B病房","name":"3B護理長辦公室","ext":"3501"},{"id":306,"floor":"3F","category":"住院病房","department":"3F 3B病房","name":"3B病房護理站","ext":"3502/3503"},{"id":307,"floor":"3F","category":"住院病房","department":"3F 3B病房","name":"東西走廊","ext":"3511/3512"},{"id":308,"floor":"3F","category":"住院病房","department":"3F 3B病房","name":"活動區/浴室/多功能室","ext":"3521/3522/3523"},{"id":309,"floor":"3F","category":"門診與櫃檯","department":"3F 健康管理中心","name":"家醫科主任辦公室","ext":"3301"},{"id":310,"floor":"3F","category":"門診與櫃檯","department":"3F 健康管理中心","name":"醫師辦公室","ext":"3302"},{"id":311,"floor":"3F","category":"門診與櫃檯","department":"3F 健康管理中心","name":"醫師診療室","ext":"3303"},{"id":312,"floor":"3F","category":"門診與櫃檯","department":"3F 健康管理中心","name":"子抹檢查室","ext":"3321"},{"id":313,"floor":"3F","category":"門診與櫃檯","department":"3F 健康管理中心","name":"健康管理中心櫃檯","ext":"3311/3312/3313"},{"id":314,"floor":"3F","category":"門診與櫃檯","department":"3F 健康管理中心","name":"行政辦公室","ext":"3322"},{"id":315,"floor":"3F","category":"門診與櫃檯","department":"3F 健康管理中心","name":"醫學美容中心/諮詢室","ext":"3330/3331/3332"},{"id":316,"floor":"5F","category":"住院病房","department":"5F 5A病房","name":"5A護理長辦公室","ext":"5901"},{"id":317,"floor":"5F","category":"住院病房","department":"5F 5A病房","name":"5A病房護理站","ext":"5902/5903/5904"},{"id":326,"floor":"5F","category":"住院病房","department":"5F 5B病房","name":"5B護理長辦公室","ext":"5501"},{"id":327,"floor":"5F","category":"住院病房","department":"5F 5B病房","name":"5B病房護理站","ext":"5502/5503/5504"},{"id":329,"floor":"5F","category":"住院病房","department":"5F 5B病房","name":"5B病房01/02/03/05","ext":"5015/5025/5035/5055"},{"id":330,"floor":"5F","category":"住院病房","department":"5F 5B病房","name":"5B病房06/07/08/09","ext":"5065/5075/5085/5095"},{"id":331,"floor":"5F","category":"住院病房","department":"5F 5B病房","name":"5B病房10/11/12/15","ext":"5105/5115/5125/5155"},{"id":332,"floor":"5F","category":"住院病房","department":"5F 5B病房","name":"5B病房16/17/18/19","ext":"5165/5175/5185/5195"},{"id":333,"floor":"5F","category":"住院病房","department":"5F 5B病房","name":"5B病房20/21/22/23","ext":"5205/5215/5225/5235"},{"id":334,"floor":"5F","category":"住院病房","department":"5F 5B病房","name":"5B病房25/26/27/28","ext":"5255/5265/5275/5385"},{"id":335,"floor":"5F","category":"住院病房","department":"5F 5B病房","name":"5B病房29/30","ext":"5295/5305"},{"id":336,"floor":"5F","category":"行政處室","department":"5F  呼吸治療師辦公室","name":"呼吸治療師辦公室","ext":"2511"},{"id":337,"floor":"6F","category":"住院病房","department":"6F 6A病房","name":"6A護理長辦公室","ext":"6901"},{"id":338,"floor":"6F","category":"住院病房","department":"6F 6A病房","name":"6A病房護理站","ext":"6902/6903/6904/6905"},{"id":339,"floor":"6F","category":"住院病房","department":"6F 6A病房","name":"6A彩虹討論室","ext":"6900"},{"id":342,"floor":"6F","category":"住院病房","department":"6F 6A病房","name":"6A病房01/02/03/05","ext":"6011/6021/6031/6051"},{"id":343,"floor":"6F","category":"住院病房","department":"6F 6A病房","name":"6A病房06/07/08/09","ext":"6061/6071/6081/6091"},{"id":344,"floor":"6F","category":"住院病房","department":"6F 6A病房","name":"6A病房10/11/12/15","ext":"6101/6111/6121/6151"},{"id":345,"floor":"6F","category":"住院病房","department":"6F 6A病房","name":"6A病房16/17/18/19","ext":"6161/6171/6181/6191"},{"id":346,"floor":"6F","category":"住院病房","department":"6F 6A病房","name":"6A病房20/21/22/23","ext":"6201/6211/6221/6231"},{"id":347,"floor":"6F","category":"住院病房","department":"6F 6A病房","name":"6A病房25/26/27/28","ext":"6251/6261/6271/6281"},{"id":348,"floor":"6F","category":"住院病房","department":"6F 6A病房","name":"6A病房29/30","ext":"6291/6301"},{"id":349,"floor":"6F","category":"住院病房","department":"6F 6B病房","name":"6B護理長辦公室","ext":"6501"},{"id":350,"floor":"6F","category":"住院病房","department":"6F 6B病房","name":"6B病房護理站","ext":"6502/6503/6504"},{"id":352,"floor":"6F","category":"住院病房","department":"6F 6B病房","name":"準備室","ext":"6505"},{"id":353,"floor":"6F","category":"住院病房","department":"6F 6B病房","name":"討論室","ext":"6500"},{"id":354,"floor":"6F","category":"住院病房","department":"6F 6B病房","name":"6B病房01/02/03/05","ext":"6015/6025/6035/6055"},{"id":355,"floor":"6F","category":"住院病房","department":"6F 6B病房","name":"6B病房06/07/08/09","ext":"6065/6075/6085/6095"},{"id":356,"floor":"6F","category":"住院病房","department":"6F 6B病房","name":"6B病房10/11/12/15","ext":"6105/6115/6125/6155"},{"id":357,"floor":"6F","category":"住院病房","department":"6F 6B病房","name":"6B病房16/17/18/19","ext":"6165/6175/6185/6195"},{"id":358,"floor":"6F","category":"住院病房","department":"6F 6B病房","name":"6B病房20/21/22/23","ext":"6205/6215/6225/6235"},{"id":359,"floor":"6F","category":"住院病房","department":"6F 6B病房","name":"6B病房25/26/27/28","ext":"6255/6265/6275/6285"},{"id":360,"floor":"6F","category":"住院病房","department":"6F 6B病房","name":"6B病房29/戒護","ext":"6295/6305申損"},{"id":361,"floor":"7F","category":"行政處室","department":"7F 急重症部","name":"急重症 部長","ext":"2501"},{"id":362,"floor":"7F","category":"行政處室","department":"7F 急重症部","name":"MDR團隊","ext":"2423"},{"id":363,"floor":"7F","category":"行政處室","department":"7F 急重症部","name":"MDR團隊","ext":"2422"},{"id":364,"floor":"7F","category":"行政處室","department":"7F 急重症部","name":"MDR業務 (B1醫師辦公室)","ext":"2421"},{"id":365,"floor":"7F","category":"住院病房","department":"7F 7A病房","name":"7A護理長辦公室","ext":"7901"},{"id":366,"floor":"7F","category":"住院病房","department":"7F 7A病房","name":"7A護理站","ext":"7902/7903/7904"},{"id":367,"floor":"7F","category":"住院病房","department":"7F 7A病房","name":"7A討論室","ext":"7971"},{"id":368,"floor":"7F","category":"住院病房","department":"7F 7B病房","name":"7B護理長辦公室","ext":"7501"},{"id":369,"floor":"7F","category":"住院病房","department":"7F 7B病房","name":"7B護理站","ext":"7502/7503"},{"id":371,"floor":"7F","category":"住院病房","department":"7F 7B病房","name":"7B病房01/02/03/05","ext":"7015/7025/7035/7055"},{"id":372,"floor":"7F","category":"住院病房","department":"7F 7B病房","name":"7B病房06/07/08/09","ext":"7065/7075/7085/7095"},{"id":373,"floor":"7F","category":"住院病房","department":"7F 7B病房","name":"7B病房10/11/12/15","ext":"7105/7115/7125/7155"},{"id":374,"floor":"7F","category":"住院病房","department":"7F 7B病房","name":"7B病房16/17/18/19","ext":"7165/7175/7185/7195"},{"id":375,"floor":"7F","category":"住院病房","department":"7F 7B病房","name":"7B病房20/21/22/23","ext":"7205/7215/7225/7235"},{"id":376,"floor":"7F","category":"住院病房","department":"7F 7B病房","name":"7B病房25/26/27/28","ext":"7255/7265/7275/7285"},{"id":377,"floor":"7F","category":"住院病房","department":"7F 7B病房","name":"7B病房29/30","ext":"7295/7305"},{"id":378,"floor":"8F","category":"住院病房","department":"8F  8樓病房","name":"8A護理長辦公室","ext":"8901"},{"id":379,"floor":"8F","category":"住院病房","department":"8F  8樓病房","name":"8A護理站","ext":"8902/8903"},{"id":380,"floor":"8F","category":"住院病房","department":"8F  8樓病房","name":"8A病房01/02/03/05","ext":"8019/8029/8039/8059"},{"id":381,"floor":"8F","category":"住院病房","department":"8F  8樓病房","name":"8A病房06/07/08/09","ext":"8069/8079/8089/8099"},{"id":382,"floor":"8F","category":"住院病房","department":"8F  8樓病房","name":"8A病房10/11/12/15","ext":"8109/8119/8129/8159"},{"id":383,"floor":"8F","category":"住院病房","department":"8F  8樓病房","name":"8A病房16/17/18/19","ext":"8169/8179/8189/8199"},{"id":384,"floor":"8F","category":"住院病房","department":"8F  8樓病房","name":"8A病房20/21/22/23","ext":"8209/8219/8229/8239"},{"id":385,"floor":"8F","category":"住院病房","department":"8F  8樓病房","name":"8A病房25/26/27/28","ext":"8259/8269/8279/8289"},{"id":386,"floor":"8F","category":"住院病房","department":"8F  8樓病房","name":"8A病房29/30","ext":"8299/8309"},{"id":387,"floor":"B1F","category":"行政處室","department":"B1F 感染管制中心","name":"感管師","ext":"2411"},{"id":388,"floor":"B1F","category":"行政處室","department":"B1F 感染管制中心","name":"感染管制中心(感管師)","ext":"2412"},{"id":389,"floor":"B1F","category":"行政處室","department":"B1F 感染管制中心","name":"助理","ext":"2413"},{"id":390,"floor":"8C","category":"住院病房","department":"8C 負壓病房","name":"8C護理長辦公室/討論室","ext":"8001/8000"},{"id":391,"floor":"8C","category":"住院病房","department":"8C 負壓病房","name":"8C護理站","ext":"8002/8003/8004"},{"id":392,"floor":"8C","category":"住院病房","department":"8C 負壓病房","name":"8D準備室","ext":"8005"},{"id":393,"floor":"8C","category":"住院病房","department":"8C 負壓病房","name":"8C準備室","ext":"8006"},{"id":394,"floor":"8C","category":"住院病房","department":"8C 負壓病房","name":"8C病房01/02/03/05","ext":"8010/8020/8030/8050"},{"id":395,"floor":"8C","category":"住院病房","department":"8C 負壓病房","name":"8C病房06/07/08/09","ext":"8060/8070/8080/8090"},{"id":396,"floor":"8C","category":"住院病房","department":"8C 負壓病房","name":"8C病房10/11/12/15","ext":"8100/8110/8120/8150"},{"id":397,"floor":"8C","category":"住院病房","department":"8C 負壓病房","name":"8C病房16/17/18/19","ext":"8160/8170/8180/8190"},{"id":398,"floor":"8C","category":"住院病房","department":"8C 負壓病房","name":"8C病房20/21/22/23","ext":"8200/8210/8220/8230"},{"id":399,"floor":"8C","category":"住院病房","department":"8C 負壓病房","name":"8C病房25/26/27/28","ext":"8250/8260/8270/8280"},{"id":400,"floor":"8C","category":"住院病房","department":"8C 負壓病房","name":"8C病房29/30","ext":"8290/8300"},{"id":401,"floor":"8D","category":"住院病房","department":"8D 精神科病房","name":"8D護理站","ext":"8260/8170"}];
+
+    let currentMainTab = 'ext'; // 'ext' | 'duty'
+    let activeDutyDept = 'ALL'; // 'ALL' | '內科' | '外科' | '急重症' | '復健科' | '精神科'
+    let activeExtPill = 'ALL'; // 'ALL' | 'FAV' | 'ADMIN' | category name
+    const FAV_STORAGE_KEY = 'chhw_ext_favorites_v1';
+
+    const searchInput = document.getElementById('searchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const extPillsContainer = document.getElementById('extPillsContainer');
+    const dutyPillsContainer = document.getElementById('dutyPillsContainer');
+    const extDropdownsContainer = document.getElementById('extDropdownsContainer');
+    const floorSelect = document.getElementById('floorSelect');
+    const catSelect = document.getElementById('catSelect');
+
+    const tableHead = document.getElementById('tableHead');
+    const resultsTableBody = document.getElementById('resultsTableBody');
+    const emptyState = document.getElementById('emptyState');
+    const resultCountText = document.getElementById('resultCountText');
+
+    function loadInitialFavorites() {
+      try {
+        const raw = localStorage.getItem(FAV_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(parsed)) return [];
+        const validIds = new Set(EXT_DATA.map(d => d.id));
+        return parsed.filter(id => validIds.has(id));
+      } catch (e) {
+        return [];
+      }
+    }
+
+    let favoritesState = loadInitialFavorites();
+
+    function getFavorites() {
+      return favoritesState;
+    }
+
+    function saveFavorites(list) {
+      favoritesState = list;
+      try {
+        localStorage.setItem(FAV_STORAGE_KEY, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function updateFavCount() {
+      const badge = document.getElementById('favCountBadge');
+      if (badge) badge.textContent = getFavorites().length;
+    }
+
+    function toggleFavorite(id, event) {
+      if (event) event.stopPropagation();
+      const favs = getFavorites().slice();
+      const idx = favs.indexOf(id);
+      if (idx === -1) {
+        favs.push(id);
+      } else {
+        favs.splice(idx, 1);
+      }
+      saveFavorites(favs);
+      updateFavCount();
+      applyFilters();
+    }
+
+    function escapeHtml(str) {
+      return (str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function highlightText(text, keyword) {
+      if (!text) return '';
+      if (!keyword || !keyword.trim()) return escapeHtml(text);
+      const terms = keyword.trim().split(/\s+/).filter(t => t.length > 0);
+      if (terms.length === 0) return escapeHtml(text);
+      let safeText = escapeHtml(text);
+      terms.forEach(term => {
+        const pattern = term.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&');
+        const regex = new RegExp(`(${pattern})`, 'gi');
+        safeText = safeText.replace(regex, '<span class="hl-text">$1</span>');
+      });
+      return safeText;
+    }
+
+    // Render Short Code Chip (Theme-aware badge, pure visual display)
+    function renderCode(code) {
+      if (!code) return '';
+      return `<span class="code-badge inline-flex items-center justify-center h-9 sm:h-10 px-3 rounded-md text-base sm:text-lg leading-none font-mono font-black tracking-wide shadow-2xs select-all">
+        ${escapeHtml(code)}
+      </span>`;
+    }
+
+    // Render Extension Chip (Monochrome SVG phone circle + high-contrast number, pure visual display)
+    function renderExt(ext, query = '') {
+      if (!ext) return '';
+      const parts = ext.split('/');
+      const phoneSvg = `<svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>`;
+      return parts.map(p => {
+        const clean = p.trim();
+        return `<span class="ext-badge inline-flex items-center gap-1.5 h-9 sm:h-10 pl-3 pr-1.5 rounded-full text-base sm:text-lg leading-none font-mono font-extrabold tracking-wide shadow-2xs select-all">
+          <span>${highlightText(clean, query)}</span>
+          <span class="ext-icon-circle inline-flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 rounded-full">${phoneSvg}</span>
+        </span>`;
+      }).join(' ');
+    }
+
+    const FLOOR_ORDER = ['B1F', '1F', '2F', '3F', '5F', '6F', '7F', '8F', '2C', '3C', '5C', '6C', '7C', '8C', '8D', '其他'];
+    function compareFloors(a, b) {
+      const ia = FLOOR_ORDER.indexOf(a), ib = FLOOR_ORDER.indexOf(b);
+      if (ia !== -1 && ib !== -1) return ia - ib;
+      if (ia !== -1) return -1;
+      if (ib !== -1) return 1;
+      return a.localeCompare(b);
+    }
+
+    function cleanDepartment(dept) {
+      if (!dept) return '';
+      return dept
+        .replace(/^(?:B1F|B1|\d+F)(?:\s*\/\s*(?:B1F|B1|\d+F))*\s*/i, '')
+        .replace(/^[235678][CD]\s*/i, '')
+        .trim();
+    }
+
+    function initFilters() {
+      EXT_DATA.forEach((item, idx) => {
+        item._order = idx;
+        item.department = cleanDepartment(item.department);
+      });
+      const floors = Array.from(new Set(EXT_DATA.map(d => d.floor))).sort(compareFloors);
+      floors.forEach(f => {
+        const opt = document.createElement('option');
+        opt.value = f;
+        opt.textContent = `${f}`;
+        floorSelect.appendChild(opt);
+      });
+
+      const departments = [];
+      const seenDepts = new Set();
+      [...EXT_DATA]
+        .sort((a, b) => compareFloors(a.floor, b.floor) || (a._order - b._order))
+        .forEach(d => {
+          const deptName = (d.department || '').replace(/\n/g, '').trim();
+          if (deptName && !seenDepts.has(deptName)) {
+            seenDepts.add(deptName);
+            departments.push(deptName);
+          }
+        });
+      departments.forEach(dept => {
+        const opt = document.createElement('option');
+        opt.value = dept;
+        opt.textContent = dept;
+        catSelect.appendChild(opt);
+      });
+
+      updateFavCount();
+    }
+
+    function switchMainTab(tab) {
+      currentMainTab = tab;
+      const btnDuty = document.getElementById('tabDuty');
+      const btnExt = document.getElementById('tabExt');
+
+      if (tab === 'duty') {
+        btnDuty.className = 'tab-btn flex-1 py-2.5 px-3 rounded-lg text-center transition flex items-center justify-center space-x-2 nav-tab-active font-jhenghei';
+        btnExt.className = 'tab-btn flex-1 py-2.5 px-3 rounded-lg text-center transition flex items-center justify-center space-x-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-jhenghei';
+        extPillsContainer.classList.add('hidden');
+        dutyPillsContainer.classList.remove('hidden');
+        extDropdownsContainer.classList.add('hidden');
+        searchInput.placeholder = '輸入主治醫師、NP專科護理師、簡碼 (如 *1202 或 1202)、分機 (如 5931)、單位 (如 5B, 6A, ICU)...';
+      } else {
+        btnExt.className = 'tab-btn flex-1 py-2.5 px-3 rounded-lg text-center transition flex items-center justify-center space-x-2 nav-tab-active font-jhenghei';
+        btnDuty.className = 'tab-btn flex-1 py-2.5 px-3 rounded-lg text-center transition flex items-center justify-center space-x-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-jhenghei';
+        extPillsContainer.classList.remove('hidden');
+        dutyPillsContainer.classList.add('hidden');
+        extDropdownsContainer.classList.remove('hidden');
+        searchInput.placeholder = '輸入科室、業務、樓層或分機號碼反查 (8F 採購、1401、護理站)...';
+      }
+
+      applyFilters();
+    }
+
+    function setExtPillStyles(selectedCat) {
+      document.querySelectorAll('.ext-pill-btn').forEach(btn => {
+        const cat = btn.getAttribute('data-ext-cat');
+        const isFavBtn = cat === 'FAV';
+        if (cat === selectedCat) {
+          btn.classList.add('pill-active');
+          btn.classList.remove('theme-pill-idle', 'bg-amber-50', 'text-amber-900', 'hover:bg-amber-100', 'border-amber-300');
+        } else {
+          btn.classList.remove('pill-active');
+          if (isFavBtn) {
+            btn.classList.add('bg-amber-50', 'hover:bg-amber-100', 'text-amber-900', 'border-amber-300');
+            btn.classList.remove('theme-pill-idle');
+          } else {
+            btn.classList.add('theme-pill-idle');
+          }
+        }
+      });
+    }
+
+    function clickExtPill(el, cat) {
+      activeExtPill = cat;
+      setExtPillStyles(cat);
+      floorSelect.value = 'ALL';
+      catSelect.value = 'ALL';
+      applyFilters();
+    }
+
+    function onFloorChange() {
+      if (floorSelect.value !== 'ALL') {
+        catSelect.value = 'ALL';
+        activeExtPill = 'ALL';
+        setExtPillStyles('ALL');
+      }
+      applyFilters();
+    }
+
+    function onDeptChange() {
+      if (catSelect.value !== 'ALL') {
+        floorSelect.value = 'ALL';
+        activeExtPill = 'ALL';
+        setExtPillStyles('ALL');
+      }
+      applyFilters();
+    }
+
+    function setDutyDeptStyles(selectedDept) {
+      document.querySelectorAll('.duty-pill-btn').forEach(btn => {
+        const dept = btn.getAttribute('data-duty-dept');
+        if (dept === selectedDept) {
+          btn.classList.add('pill-active');
+          btn.classList.remove('theme-pill-idle');
+        } else {
+          btn.classList.remove('pill-active');
+          btn.classList.add('theme-pill-idle');
+        }
+      });
+    }
+
+    function clickDutyDept(el, dept) {
+      activeDutyDept = dept;
+      setDutyDeptStyles(dept);
+      applyFilters();
+    }
+
+    function clearSearch() {
+      searchInput.value = '';
+      clearSearchBtn.style.display = 'none';
+      applyFilters();
+      searchInput.focus();
+    }
+
+    function resetAllFilters() {
+      searchInput.value = '';
+      floorSelect.value = 'ALL';
+      catSelect.value = 'ALL';
+      activeDutyDept = 'ALL';
+      activeExtPill = 'ALL';
+      setExtPillStyles('ALL');
+      setDutyDeptStyles('ALL');
+
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const query = searchInput.value.trim().toLowerCase();
+      clearSearchBtn.style.display = query ? 'flex' : 'none';
+
+      const terms = query ? query.split(/\s+/).filter(Boolean) : [];
+
+      if (currentMainTab === 'duty') {
+        const filteredDuty = DUTY_DATA.filter(row => {
+          if (activeDutyDept !== 'ALL' && row.dept !== activeDutyDept) return false;
+          if (terms.length === 0) return true;
+          const docStr = row.doctors.map(d => `${d.name} ${d.unit || ''} ${d.code || ''}`).join(' ');
+          const fullSearchable = `${row.dept || ''} ${row.np} ${row.np_code || ''} ${row.ext || ''} ${docStr}`.toLowerCase();
+          return terms.every(t => {
+            const cleanT = t.replace(/^\*/, '');
+            return fullSearchable.includes(t) || (cleanT && fullSearchable.includes(cleanT));
+          });
+        });
+
+        renderDutyTable(filteredDuty, query);
+
+      } else {
+        const selFloor = floorSelect.value;
+        const selDept = catSelect.value;
+        const favSet = new Set(getFavorites());
+
+        const filteredExt = EXT_DATA.filter(item => {
+          if (activeExtPill === 'FAV') {
+            if (!favSet.has(item.id)) return false;
+          } else if (activeExtPill === 'ADMIN') {
+            if (item.category !== '行政處室' && item.category !== '公共與後勤') return false;
+          } else if (activeExtPill !== 'ALL') {
+            if (item.category !== activeExtPill) return false;
+          }
+
+          if (selFloor !== 'ALL' && item.floor !== selFloor) return false;
+          if (selDept !== 'ALL' && (item.department || '').replace(/\n/g, '').trim() !== selDept) return false;
+          if (terms.length > 0) {
+            const deptClean = (item.department || '').replace(/\n/g, '');
+            const fullSearchable = `${item.floor} ${deptClean} ${item.name} ${item.category} ${item.ext}`.toLowerCase();
+            return terms.every(t => {
+              const cleanT = t.replace(/^\*/, '');
+              return fullSearchable.includes(t) || (cleanT && fullSearchable.includes(cleanT));
+            });
+          }
+          return true;
+        }).sort((a, b) => compareFloors(a.floor, b.floor) || (a._order - b._order));
+
+        renderExtTable(filteredExt, query);
+      }
+    }
+
+    // Render Duty Table:
+    // User instruction:
+    // "像邱淑兒的 王仕凱 5B/6B 就出現在王世凱旁邊 檔案在重跑一次 有更新檔"
+    // Unit tag is attached directly to the specific doctor! E.g. 王仕凱 5B/6B *1371
+    function renderDutyTable(list, query) {
+      tableHead.innerHTML = `
+        <tr>
+          <th class="theme-th py-3.5 px-3 sm:px-6 w-[50%] text-sm sm:text-lg font-black border-r-2 border-slate-300 font-jhenghei">主治醫師 及 簡碼</th>
+          <th class="theme-th py-3.5 px-3 sm:px-6 w-[50%] text-sm sm:text-lg font-black font-jhenghei">NP 專科護理師 (簡碼 & 分機)</th>
+        </tr>
+      `;
+
+      resultsTableBody.innerHTML = '';
+      resultCountText.innerHTML = `職務分配表：共符合 <span class="theme-primary-text font-black text-sm">${list.length}</span> 組`;
+
+      if (list.length === 0) {
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      emptyState.classList.add('hidden');
+
+      list.forEach((row, idx) => {
+        const tr = document.createElement('tr');
+        tr.className = (idx % 2 === 0 ? 'theme-row bg-white transition-colors' : 'theme-row bg-slate-50/60 transition-colors') + ' border-b-2 border-slate-300';
+
+        // Doctors formatting: [Doctor Name + Unit together] ---space--- [Code aligned]
+        const docsHtml = row.doctors.map(d => {
+          const isLong = d.name.length > 4;
+          return `<div class="flex items-center flex-wrap gap-y-1 gap-x-2 py-1.5">
+            <div class="${isLong ? 'min-w-0 sm:min-w-[6rem] pr-1' : 'min-w-0 flex-1 sm:flex-none sm:w-52'} flex items-center flex-wrap gap-1.5">
+              <span class="theme-text-dept font-extrabold text-base sm:text-lg tracking-wide whitespace-nowrap font-jhenghei">
+                ${highlightText(d.name, query)}
+              </span>
+              ${d.unit ? `<span class="px-2 py-0.5 rounded text-xs sm:text-sm font-bold bg-amber-100 text-amber-900 border border-amber-300 shadow-2xs whitespace-nowrap font-jhenghei">${highlightText(d.unit, query)}</span>` : ''}
+            </div>
+            <div class="flex-shrink-0">
+              ${d.code ? renderCode(d.code) : ''}
+            </div>
+          </div>`;
+        }).join('');
+
+        // NP formatting: [NP Name] [NP Code] [NP Extension] (vertically centered in row)
+        const npHtml = (row.np || row.np_code || row.ext) ? `
+          <div class="flex items-center flex-wrap gap-x-2 gap-y-1.5">
+            <div class="w-auto sm:w-32 flex-shrink-0 flex items-center">
+              <span class="theme-text-dept font-extrabold text-base sm:text-xl tracking-wide whitespace-nowrap font-jhenghei">
+                ${highlightText(row.np, query)}
+              </span>
+            </div>
+            <div class="flex items-center flex-wrap gap-1.5 flex-shrink-0">
+              ${row.np_code ? renderCode(row.np_code) : ''}
+              ${row.ext ? renderExt(row.ext) : ''}
+            </div>
+          </div>
+        ` : `<div class="text-slate-400 text-sm font-jhenghei">-</div>`;
+
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 sm:px-6 align-top border-r-2 border-slate-300">
+            <div class="flex flex-col space-y-1">
+              ${docsHtml}
+            </div>
+          </td>
+          <td class="py-2.5 px-3 sm:px-6 align-middle">
+            ${npHtml}
+          </td>
+        `;
+
+        resultsTableBody.appendChild(tr);
+      });
+    }
+
+    // Render Extension Table
+    function renderExtTable(list, query) {
+      tableHead.innerHTML = `
+        <tr>
+          <th class="theme-th py-2.5 px-1 sm:px-2 w-9 sm:w-[6%] text-center font-jhenghei font-bold"><svg class="w-4 h-4 mx-auto text-amber-500" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg></th>
+          <th class="theme-th py-2.5 px-1.5 sm:px-3 w-14 sm:w-[12%] text-center font-jhenghei font-bold">樓層</th>
+          <th class="theme-th py-2.5 px-2 sm:px-4 w-[24%] sm:w-[22%] text-left font-jhenghei font-bold">部門 / 科室</th>
+          <th class="theme-th py-2.5 px-2 sm:px-4 w-[28%] sm:w-[26%] text-left font-jhenghei font-bold">業務 / 職稱 / 診間</th>
+          <th class="theme-th py-2.5 px-2 sm:px-4 w-[26%] sm:w-[34%] text-left font-jhenghei font-bold">分機號碼</th>
+        </tr>
+      `;
+
+      resultsTableBody.innerHTML = '';
+      resultCountText.innerHTML = `全院分機：共符合 <span class="theme-primary-text font-black text-sm">${list.length}</span> 筆`;
+
+      if (list.length === 0) {
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      emptyState.classList.add('hidden');
+
+      const favSet = new Set(getFavorites());
+
+      list.forEach((item, idx) => {
+        const tr = document.createElement('tr');
+        const isFav = favSet.has(item.id);
+        tr.className = idx % 2 === 0 ? 'theme-row bg-white transition-colors' : 'theme-row bg-slate-50/60 transition-colors';
+
+        tr.innerHTML = `
+          <td class="py-2.5 px-1 sm:px-2 text-center">
+            <button type="button" onclick="toggleFavorite(${item.id}, event)" class="p-1.5 rounded-lg hover:bg-amber-50 cursor-pointer text-lg leading-none transition-transform hover:scale-125 focus:outline-none ${isFav ? 'text-amber-500' : 'text-slate-400 hover:text-amber-500'}" title="${isFav ? '取消常用收藏' : '加入常用收藏'}">${isFav ? '⭐' : '☆'}</button>
+          </td>
+          <td class="theme-text-dept py-2.5 px-1.5 sm:px-3 text-center font-bold whitespace-nowrap">
+            <span class="px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-md bg-slate-100 border border-slate-300 text-sm sm:text-base font-mono font-extrabold">${highlightText(item.floor, query)}</span>
+          </td>
+          <td class="theme-text-dept py-2.5 px-2 sm:px-4 font-extrabold font-jhenghei text-sm sm:text-base break-words">
+            ${highlightText(item.department, query).replace(/\n/g, '<br>')}
+          </td>
+          <td class="theme-text-dept py-2.5 px-2 sm:px-4 font-bold font-jhenghei text-sm sm:text-base break-words">
+            ${highlightText(item.name || '-', query)}
+          </td>
+          <td class="py-2.5 px-2 sm:px-4 text-left">
+            <div class="flex flex-wrap justify-start gap-1.5">
+              ${renderExt(item.ext, query)}
+            </div>
+          </td>
+        `;
+
+        resultsTableBody.appendChild(tr);
+      });
+    }
+
+    function onSearchInput() {
+      if (searchInput.value.trim() !== '') {
+        if (currentMainTab === 'ext') {
+          if (activeExtPill !== 'ALL' || floorSelect.value !== 'ALL' || catSelect.value !== 'ALL') {
+            activeExtPill = 'ALL';
+            setExtPillStyles('ALL');
+            floorSelect.value = 'ALL';
+            catSelect.value = 'ALL';
+          }
+        } else {
+          if (activeDutyDept !== 'ALL') {
+            activeDutyDept = 'ALL';
+            setDutyDeptStyles('ALL');
+          }
+        }
+      }
+      applyFilters();
+    }
+
+    searchInput.addEventListener('input', onSearchInput);
+
+    initFilters();
+    applyFilters();
+  </script>
+</body>
+</html>
