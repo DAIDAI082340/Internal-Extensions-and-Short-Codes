@@ -1,0 +1,30 @@
+{
+  "name": "衛生福利部彰化醫院 - 院內分機 & NP職務分配表及簡碼",
+  "short_name": "院內分機",
+  "description": "衛生福利部彰化醫院 院內分機查詢總表與 NP 專科護理師職務分配表及簡碼速查系統（支援離線使用）",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f8fafc",
+  "theme_color": "#1d5fa7",
+  "categories": [
+    "medical",
+    "health",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png?v=1",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png?v=1",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

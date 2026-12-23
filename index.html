@@ -2,10 +2,15 @@
 <html lang="zh-TW" data-theme="d">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#1d5fa7">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <title>衛生福利部彰化醫院 - 院內分機 & 職務分配表及簡碼查詢系統</title>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="院內分機">
+  <title>衛生福利部彰化醫院 - 院內分機 & NP職務分配表及簡碼查詢系統</title>
+  <link rel="manifest" href="./manifest.webmanifest?v=1">
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png?v=1">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png?v=1">
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -51,7 +56,7 @@
     html {
       overflow-x: clip;
       overscroll-behavior-x: none;
-      overscroll-behavior-y: auto;
+      overscroll-behavior-y: contain;
       -webkit-text-size-adjust: 100%;
     }
     html, body {
@@ -64,11 +69,36 @@
     body {
       overflow-x: clip;
       overscroll-behavior-x: none;
-      overscroll-behavior-y: auto;
+      overscroll-behavior-y: contain;
       touch-action: pan-y;
       -webkit-tap-highlight-color: transparent;
       padding-bottom: max(1rem, env(safe-area-inset-bottom));
     }
+    .ptr-content {
+      width: 100%;
+    }
+    .ptr-indicator {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 0px) + 10px);
+      left: 50%;
+      transform: translate(-50%, -140%);
+      z-index: 250;
+      background: rgba(29, 95, 167, 0.96);
+      color: #FFFFFF;
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      white-space: nowrap;
+      transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease;
+    }
+    .ptr-indicator.visible { opacity: 1; }
+    .ptr-indicator.ready { background: #166534; }
+    .ptr-indicator.loading { background: #1d5fa7; }
+    .ptr-indicator.offline { background: #B45309; }
     .font-jhenghei {
       font-family: "Microsoft JhengHei", "微軟正黑體", sans-serif !important;
     }
@@ -156,6 +186,8 @@
   </style>
 </head>
 <body class="p-2 sm:p-4 text-slate-800 antialiased">
+  <div id="ptrIndicator" class="ptr-indicator" aria-live="polite">↓ 繼續下拉以更新</div>
+  <div id="ptrContent" class="ptr-content">
   <div class="max-w-6xl mx-auto space-y-3.5">
 
     <!-- Top Header -->
@@ -175,7 +207,7 @@
             </svg>
           </div>
           <div class="text-center">
-            <h1 class="theme-header-title text-xl sm:text-2xl font-black tracking-tight font-jhenghei">院內分機 & 職務分配表及簡碼</h1>
+            <h1 class="theme-header-title text-lg sm:text-2xl font-black tracking-tight font-jhenghei">院內分機 & NP職務分配表及簡碼</h1>
             <p class="theme-header-sub text-xs sm:text-sm mt-1 font-jhenghei">
               <span>衛生福利部彰化醫院</span>
             </p>
@@ -186,21 +218,21 @@
 
     <!-- Main Navigation Tabs (預設顯示左邊分機總表，可切換職務分配表) -->
     <div class="theme-card flex items-center p-1.5 rounded-xl bg-white border shadow-xs text-sm sm:text-base font-bold space-x-2">
-      <button id="tabExt" onclick="switchMainTab('ext')" class="tab-btn flex-1 py-2.5 px-3 rounded-lg text-center transition flex items-center justify-center space-x-2 nav-tab-active font-jhenghei">
-        <svg class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <button id="tabExt" onclick="switchMainTab('ext')" class="tab-btn flex-1 py-2.5 sm:py-3.5 px-1.5 sm:px-3 rounded-lg text-center transition flex items-center justify-center gap-1 sm:gap-2 nav-tab-active font-jhenghei">
+        <svg class="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
         </svg>
-        <span class="font-extrabold">院內分機查詢總表</span>
+        <span class="font-extrabold whitespace-nowrap text-[15px] sm:text-lg tracking-tight sm:tracking-normal">院內分機查詢總表</span>
       </button>
-      <button id="tabDuty" onclick="switchMainTab('duty')" class="tab-btn flex-1 py-2.5 px-3 rounded-lg text-center transition flex items-center justify-center space-x-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-jhenghei">
-        <svg class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <button id="tabDuty" onclick="switchMainTab('duty')" class="tab-btn relative flex-1 py-2.5 pb-4 sm:py-3.5 px-1.5 sm:px-3 rounded-lg text-center transition flex items-center justify-center gap-1 sm:gap-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-jhenghei">
+        <svg class="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
           <circle cx="9" cy="7" r="4"></circle>
           <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
           <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
         </svg>
-        <span class="font-extrabold">職務分配表及簡碼</span>
-        <span class="text-xs font-normal opacity-85 ml-1">(11/01起適用)</span>
+        <span class="font-extrabold whitespace-nowrap text-[15px] sm:text-lg tracking-tight sm:tracking-normal">NP職務分配表及簡碼</span>
+        <span class="absolute bottom-0.5 sm:bottom-1 right-2 text-[10px] sm:text-xs font-normal opacity-85 leading-none whitespace-nowrap">(11/01起適用)</span>
       </button>
     </div>
 
@@ -213,19 +245,19 @@
             <svg class="theme-primary-text w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
           </span>
           <input type="text" id="searchInput" placeholder="輸入科室、業務、樓層或分機號碼反查 (8F 採購、1401、護理站)..." 
-            class="theme-input w-full pl-10 pr-9 py-2.5 text-sm sm:text-base rounded-xl border border-slate-300 bg-[#f8fafc] text-slate-900 placeholder-slate-400 focus:bg-white transition shadow-inner font-medium font-jhenghei">
+            class="theme-input w-full pl-10 pr-9 py-2.5 text-base rounded-xl border border-slate-300 bg-[#f8fafc] text-slate-900 placeholder-slate-400 focus:bg-white transition shadow-inner font-medium font-jhenghei">
           <button id="clearSearchBtn" onclick="clearSearch()" class="absolute inset-y-0 right-0 pr-3 items-center hidden text-slate-400 hover:text-slate-700" title="清除搜尋">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
           </button>
         </div>
-        <button type="button" onclick="resetAllFilters()" class="theme-pill-idle px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-bold whitespace-nowrap transition shadow-2xs font-jhenghei" title="清空搜尋與所有篩選條件">
+        <button type="button" onclick="resetAllFilters()" class="theme-pill-idle px-3.5 py-2.5 rounded-xl border text-base font-bold whitespace-nowrap transition shadow-2xs font-jhenghei" title="清空搜尋與所有篩選條件">
           清空
         </button>
       </div>
 
       <!-- Extension Scenario Quick Filter Pills -->
-      <div id="extPillsContainer" class="flex flex-wrap items-center gap-1.5 pt-0.5 text-xs sm:text-sm font-jhenghei">
-        <span class="text-slate-500 font-bold text-xs whitespace-nowrap mr-1">快速分類:</span>
+      <div id="extPillsContainer" class="flex flex-wrap items-center gap-1.5 pt-0.5 text-sm sm:text-base font-jhenghei">
+        <span class="text-slate-500 font-bold text-xs sm:text-sm whitespace-nowrap mr-1">快速分類:</span>
         <button class="ext-pill-btn px-2.5 sm:px-3 py-1.5 rounded-lg border font-bold pill-active transition shadow-2xs whitespace-nowrap" data-ext-cat="ALL" onclick="clickExtPill(this, 'ALL')">全部</button>
         <button class="ext-pill-btn inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold transition whitespace-nowrap" data-ext-cat="FAV" onclick="clickExtPill(this, 'FAV')"><svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg><span>我的最愛 (<span id="favCountBadge">0</span>)</span></button>
         <button class="ext-pill-btn inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg border theme-pill-idle font-bold transition whitespace-nowrap" data-ext-cat="住院病房" onclick="clickExtPill(this, '住院病房')"><svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4v16"></path><path d="M2 8h18a2 2 0 0 1 2 2v10"></path><path d="M2 17h20"></path><path d="M6 8v9"></path></svg><span>各病房護理站</span></button>
@@ -237,8 +269,8 @@
       </div>
 
       <!-- Department Quick Filter Pills (Duty Mode) -->
-      <div id="dutyPillsContainer" class="flex flex-wrap items-center gap-1.5 pt-0.5 text-xs sm:text-sm font-jhenghei hidden">
-        <span class="text-slate-500 font-bold text-xs whitespace-nowrap mr-1">科別篩選:</span>
+      <div id="dutyPillsContainer" class="flex flex-wrap items-center gap-1.5 pt-0.5 text-sm sm:text-base font-jhenghei hidden">
+        <span class="text-slate-500 font-bold text-xs sm:text-sm whitespace-nowrap mr-1">科別篩選:</span>
         <button class="duty-pill-btn px-3 py-1.5 rounded-lg border font-bold pill-active transition shadow-2xs whitespace-nowrap" data-duty-dept="ALL" onclick="clickDutyDept(this, 'ALL')">全部</button>
         <button class="duty-pill-btn px-3 py-1.5 rounded-lg border theme-pill-idle font-bold transition whitespace-nowrap" data-duty-dept="內科" onclick="clickDutyDept(this, '內科')">內科</button>
         <button class="duty-pill-btn px-3 py-1.5 rounded-lg border theme-pill-idle font-bold transition whitespace-nowrap" data-duty-dept="外科" onclick="clickDutyDept(this, '外科')">外科</button>
@@ -250,20 +282,20 @@
       <!-- Dropdowns Row for Extension Mode -->
       <div id="extDropdownsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         <div class="flex items-center space-x-2">
-          <label for="floorSelect" class="inline-flex items-center gap-1.5 text-sm sm:text-base font-bold font-jhenghei text-slate-700 whitespace-nowrap">
-            <svg class="w-4 h-4 sm:w-5 sm:h-5 text-slate-500 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+          <label for="floorSelect" class="inline-flex items-center gap-1.5 text-base sm:text-lg font-bold font-jhenghei text-slate-700 whitespace-nowrap">
+            <svg class="w-5 h-5 text-slate-500 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
             <span>樓層：</span>
           </label>
-          <select id="floorSelect" onchange="onFloorChange()" class="theme-input w-full text-sm sm:text-base font-medium py-2 px-3 rounded-lg border border-slate-300 bg-white text-slate-800 font-jhenghei">
+          <select id="floorSelect" onchange="onFloorChange()" class="theme-input w-full text-base sm:text-lg font-medium py-2 px-3 rounded-lg border border-slate-300 bg-white text-slate-800 font-jhenghei">
             <option value="ALL">全部樓層 (全院)</option>
           </select>
         </div>
         <div class="flex items-center space-x-2">
-          <label for="catSelect" class="inline-flex items-center gap-1.5 text-sm sm:text-base font-bold font-jhenghei text-slate-700 whitespace-nowrap">
-            <svg class="w-4 h-4 sm:w-5 sm:h-5 text-slate-500 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"></path><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"></path><path d="M10 6h4"></path><path d="M10 10h4"></path><path d="M10 14h4"></path><path d="M10 18h4"></path></svg>
+          <label for="catSelect" class="inline-flex items-center gap-1.5 text-base sm:text-lg font-bold font-jhenghei text-slate-700 whitespace-nowrap">
+            <svg class="w-5 h-5 text-slate-500 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"></path><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"></path><path d="M10 6h4"></path><path d="M10 10h4"></path><path d="M10 14h4"></path><path d="M10 18h4"></path></svg>
             <span>部門 / 科室：</span>
           </label>
-          <select id="catSelect" onchange="onDeptChange()" class="theme-input w-full text-sm sm:text-base font-medium py-2 px-3 rounded-lg border border-slate-300 bg-white text-slate-800 font-jhenghei">
+          <select id="catSelect" onchange="onDeptChange()" class="theme-input w-full text-base sm:text-lg font-medium py-2 px-3 rounded-lg border border-slate-300 bg-white text-slate-800 font-jhenghei">
             <option value="ALL">全部部門 / 科室</option>
           </select>
         </div>
@@ -271,7 +303,7 @@
     </div>
 
     <!-- Info Status Bar -->
-    <div class="flex items-center justify-between text-xs px-1 text-slate-600">
+    <div class="flex items-center justify-between text-sm px-1 text-slate-600">
       <div id="resultCountText" class="font-bold text-slate-800">
         正在篩選資料...
       </div>
@@ -298,18 +330,20 @@
           <div class="text-4xl mb-2">🔍</div>
           <h3 class="text-sm font-bold text-slate-800">查無符合條件的資料</h3>
           <p class="text-xs text-slate-500 mt-1">請嘗試簡化關鍵字或清空篩選條件</p>
+          <div id="crossTabHint" class="mt-3 hidden"></div>
           <button onclick="resetAllFilters()" class="theme-primary-btn mt-3 px-3.5 py-1.5 text-xs rounded-lg font-bold transition shadow">清空篩選</button>
         </div>
       </div>
     </div>
 
     <!-- Bottom Notice -->
-    <div class="flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-500 pt-1 pb-4 gap-2 font-jhenghei">
-      <div>衛生福利部彰化醫院 院內分機 & 職務分配表資訊輔助工具</div>
+    <div class="flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 pt-1 pb-4 gap-2 font-jhenghei">
+      <div>衛生福利部彰化醫院 院內分機 & NP職務分配表資訊輔助工具</div>
       <div class="theme-primary-text font-bold">院內專用速查系統</div>
     </div>
 
   </div>
+  </div><!-- /#ptrContent -->
 
   <script>
     const DUTY_DATA = [
@@ -685,7 +719,7 @@
     "np_code": "*1277",
     "ext": "7063",
     "doctors": [
-      { "name": "專科護理師 護理長", "unit": "", "code": "*1277", "highlight": false }
+      { "name": "專科護理師 護理長", "unit": "", "code": "", "highlight": false }
     ]
   },
   {
@@ -781,6 +815,47 @@
       return safeText;
     }
 
+    function splitDisplayLines(text) {
+      if (!text) return [];
+      const rawLines = String(text).split('\n');
+      const result = [];
+      for (const rawLine of rawLines) {
+        let current = '';
+        let parenDepth = 0;
+        for (let i = 0; i < rawLine.length; i++) {
+          const ch = rawLine[i];
+          if (ch === '(' || ch === '（') {
+            parenDepth++;
+            current += ch;
+          } else if (ch === ')' || ch === '）') {
+            if (parenDepth > 0) parenDepth--;
+            current += ch;
+          } else if (ch === '/') {
+            const prev = i > 0 ? rawLine[i - 1] : '';
+            const next = i < rawLine.length - 1 ? rawLine[i + 1] : '';
+            const betweenDigits = /\d/.test(prev) && /\d/.test(next);
+            const betweenParens = (prev === ')' || prev === '）') && (next === '(' || next === '（');
+            if (parenDepth === 0 && !betweenDigits && !betweenParens) {
+              result.push(current.replace(/\s+$/, '') + '/');
+              current = '';
+              while (i + 1 < rawLine.length && rawLine[i + 1] === ' ') i++;
+            } else {
+              current += ch;
+            }
+          } else {
+            current += ch;
+          }
+        }
+        const trimmed = current.trim();
+        if (trimmed) result.push(trimmed);
+      }
+      return result.length ? result : [String(text)];
+    }
+
+    function formatDisplayText(text, query) {
+      return splitDisplayLines(text).map(line => highlightText(line, query)).join('<br>');
+    }
+
     // Render Short Code Chip (Theme-aware badge, pure visual display)
     function renderCode(code) {
       if (!code) return '';
@@ -860,15 +935,15 @@
       const btnExt = document.getElementById('tabExt');
 
       if (tab === 'duty') {
-        btnDuty.className = 'tab-btn flex-1 py-2.5 px-3 rounded-lg text-center transition flex items-center justify-center space-x-2 nav-tab-active font-jhenghei';
-        btnExt.className = 'tab-btn flex-1 py-2.5 px-3 rounded-lg text-center transition flex items-center justify-center space-x-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-jhenghei';
+        btnDuty.className = 'tab-btn relative flex-1 py-2.5 pb-4 sm:py-3.5 px-1.5 sm:px-3 rounded-lg text-center transition flex items-center justify-center gap-1 sm:gap-2 nav-tab-active font-jhenghei';
+        btnExt.className = 'tab-btn flex-1 py-2.5 sm:py-3.5 px-1.5 sm:px-3 rounded-lg text-center transition flex items-center justify-center gap-1 sm:gap-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-jhenghei';
         extPillsContainer.classList.add('hidden');
         dutyPillsContainer.classList.remove('hidden');
         extDropdownsContainer.classList.add('hidden');
         searchInput.placeholder = '輸入主治醫師、NP專科護理師、簡碼 (如 *1202 或 1202)、分機 (如 5931)、單位 (如 5B, 6A, ICU)...';
       } else {
-        btnExt.className = 'tab-btn flex-1 py-2.5 px-3 rounded-lg text-center transition flex items-center justify-center space-x-2 nav-tab-active font-jhenghei';
-        btnDuty.className = 'tab-btn flex-1 py-2.5 px-3 rounded-lg text-center transition flex items-center justify-center space-x-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-jhenghei';
+        btnExt.className = 'tab-btn flex-1 py-2.5 sm:py-3.5 px-1.5 sm:px-3 rounded-lg text-center transition flex items-center justify-center gap-1 sm:gap-2 nav-tab-active font-jhenghei';
+        btnDuty.className = 'tab-btn relative flex-1 py-2.5 pb-4 sm:py-3.5 px-1.5 sm:px-3 rounded-lg text-center transition flex items-center justify-center gap-1 sm:gap-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-jhenghei';
         extPillsContainer.classList.remove('hidden');
         dutyPillsContainer.classList.add('hidden');
         extDropdownsContainer.classList.remove('hidden');
@@ -898,6 +973,8 @@
     }
 
     function clickExtPill(el, cat) {
+      searchInput.value = '';
+      clearSearchBtn.style.display = 'none';
       activeExtPill = cat;
       setExtPillStyles(cat);
       floorSelect.value = 'ALL';
@@ -906,6 +983,8 @@
     }
 
     function onFloorChange() {
+      searchInput.value = '';
+      clearSearchBtn.style.display = 'none';
       if (floorSelect.value !== 'ALL') {
         catSelect.value = 'ALL';
         activeExtPill = 'ALL';
@@ -915,6 +994,8 @@
     }
 
     function onDeptChange() {
+      searchInput.value = '';
+      clearSearchBtn.style.display = 'none';
       if (catSelect.value !== 'ALL') {
         floorSelect.value = 'ALL';
         activeExtPill = 'ALL';
@@ -937,6 +1018,8 @@
     }
 
     function clickDutyDept(el, dept) {
+      searchInput.value = '';
+      clearSearchBtn.style.display = 'none';
       activeDutyDept = dept;
       setDutyDeptStyles(dept);
       applyFilters();
@@ -961,6 +1044,57 @@
       applyFilters();
     }
 
+    function matchDutyRows(terms) {
+      return DUTY_DATA.filter(row => {
+        if (terms.length === 0) return true;
+        const docStr = row.doctors.map(d => `${d.name} ${d.unit || ''} ${d.code || ''}`).join(' ');
+        const fullSearchable = `${row.dept || ''} ${row.np} ${row.np_code || ''} ${row.ext || ''} ${docStr}`.toLowerCase();
+        return terms.every(t => {
+          const cleanT = t.replace(/^\*/, '');
+          return fullSearchable.includes(t) || (cleanT && fullSearchable.includes(cleanT));
+        });
+      });
+    }
+
+    function matchExtRows(terms) {
+      return EXT_DATA.filter(item => {
+        if (terms.length === 0) return true;
+        const deptClean = (item.department || '').replace(/\n/g, '');
+        const fullSearchable = `${item.floor} ${deptClean} ${item.name} ${item.category} ${item.ext}`.toLowerCase();
+        return terms.every(t => {
+          const cleanT = t.replace(/^\*/, '');
+          return fullSearchable.includes(t) || (cleanT && fullSearchable.includes(cleanT));
+        });
+      }).sort((a, b) => compareFloors(a.floor, b.floor) || (a._order - b._order));
+    }
+
+    function updateCrossTabHint(resultLen, terms) {
+      const hintEl = document.getElementById('crossTabHint');
+      if (!hintEl) return;
+      if (resultLen > 0 || terms.length === 0) {
+        hintEl.classList.add('hidden');
+        hintEl.innerHTML = '';
+        return;
+      }
+      if (currentMainTab === 'ext') {
+        const otherCount = matchDutyRows(terms).length;
+        if (otherCount > 0) {
+          hintEl.innerHTML = `<button type="button" onclick="switchMainTab('duty')" class="px-4 py-2 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-sm font-bold transition shadow-2xs font-jhenghei">在「NP職務分配表及簡碼」找到 ${otherCount} 筆 → 立即切換查看</button>`;
+          hintEl.classList.remove('hidden');
+          return;
+        }
+      } else {
+        const otherCount = matchExtRows(terms).length;
+        if (otherCount > 0) {
+          hintEl.innerHTML = `<button type="button" onclick="switchMainTab('ext')" class="px-4 py-2 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-sm font-bold transition shadow-2xs font-jhenghei">在「院內分機查詢總表」找到 ${otherCount} 筆 → 立即切換查看</button>`;
+          hintEl.classList.remove('hidden');
+          return;
+        }
+      }
+      hintEl.classList.add('hidden');
+      hintEl.innerHTML = '';
+    }
+
     function applyFilters() {
       const query = searchInput.value.trim().toLowerCase();
       clearSearchBtn.style.display = query ? 'flex' : 'none';
@@ -968,47 +1102,39 @@
       const terms = query ? query.split(/\s+/).filter(Boolean) : [];
 
       if (currentMainTab === 'duty') {
-        const filteredDuty = DUTY_DATA.filter(row => {
-          if (activeDutyDept !== 'ALL' && row.dept !== activeDutyDept) return false;
-          if (terms.length === 0) return true;
-          const docStr = row.doctors.map(d => `${d.name} ${d.unit || ''} ${d.code || ''}`).join(' ');
-          const fullSearchable = `${row.dept || ''} ${row.np} ${row.np_code || ''} ${row.ext || ''} ${docStr}`.toLowerCase();
-          return terms.every(t => {
-            const cleanT = t.replace(/^\*/, '');
-            return fullSearchable.includes(t) || (cleanT && fullSearchable.includes(cleanT));
-          });
-        });
+        const filteredDuty = terms.length > 0
+          ? matchDutyRows(terms)
+          : DUTY_DATA.filter(row => activeDutyDept === 'ALL' || row.dept === activeDutyDept);
 
         renderDutyTable(filteredDuty, query);
+        updateCrossTabHint(filteredDuty.length, terms);
 
       } else {
-        const selFloor = floorSelect.value;
-        const selDept = catSelect.value;
-        const favSet = new Set(getFavorites());
+        let filteredExt;
+        if (terms.length > 0) {
+          filteredExt = matchExtRows(terms);
+        } else {
+          const selFloor = floorSelect.value;
+          const selDept = catSelect.value;
+          const favSet = new Set(getFavorites());
 
-        const filteredExt = EXT_DATA.filter(item => {
-          if (activeExtPill === 'FAV') {
-            if (!favSet.has(item.id)) return false;
-          } else if (activeExtPill === 'ADMIN') {
-            if (item.category !== '行政處室' && item.category !== '公共與後勤') return false;
-          } else if (activeExtPill !== 'ALL') {
-            if (item.category !== activeExtPill) return false;
-          }
+          filteredExt = EXT_DATA.filter(item => {
+            if (activeExtPill === 'FAV') {
+              if (!favSet.has(item.id)) return false;
+            } else if (activeExtPill === 'ADMIN') {
+              if (item.category !== '行政處室' && item.category !== '公共與後勤') return false;
+            } else if (activeExtPill !== 'ALL') {
+              if (item.category !== activeExtPill) return false;
+            }
 
-          if (selFloor !== 'ALL' && item.floor !== selFloor) return false;
-          if (selDept !== 'ALL' && (item.department || '').replace(/\n/g, '').trim() !== selDept) return false;
-          if (terms.length > 0) {
-            const deptClean = (item.department || '').replace(/\n/g, '');
-            const fullSearchable = `${item.floor} ${deptClean} ${item.name} ${item.category} ${item.ext}`.toLowerCase();
-            return terms.every(t => {
-              const cleanT = t.replace(/^\*/, '');
-              return fullSearchable.includes(t) || (cleanT && fullSearchable.includes(cleanT));
-            });
-          }
-          return true;
-        }).sort((a, b) => compareFloors(a.floor, b.floor) || (a._order - b._order));
+            if (selFloor !== 'ALL' && item.floor !== selFloor) return false;
+            if (selDept !== 'ALL' && (item.department || '').replace(/\n/g, '').trim() !== selDept) return false;
+            return true;
+          }).sort((a, b) => compareFloors(a.floor, b.floor) || (a._order - b._order));
+        }
 
         renderExtTable(filteredExt, query);
+        updateCrossTabHint(filteredExt.length, terms);
       }
     }
 
@@ -1019,13 +1145,13 @@
     function renderDutyTable(list, query) {
       tableHead.innerHTML = `
         <tr>
-          <th class="theme-th py-3.5 px-3 sm:px-6 w-[50%] text-sm sm:text-lg font-black border-r-2 border-slate-300 font-jhenghei">主治醫師 及 簡碼</th>
-          <th class="theme-th py-3.5 px-3 sm:px-6 w-[50%] text-sm sm:text-lg font-black font-jhenghei">NP 專科護理師 (簡碼 & 分機)</th>
+          <th class="theme-th py-3.5 px-3 sm:px-6 w-[50%] text-base sm:text-lg font-black border-r-2 border-slate-300 font-jhenghei">主治醫師 及 簡碼</th>
+          <th class="theme-th py-3.5 px-3 sm:px-6 w-[50%] text-base sm:text-lg font-black font-jhenghei"><span>NP 專科護理師</span><br class="sm:hidden"> <span class="whitespace-nowrap">(簡碼 &amp; 分機)</span></th>
         </tr>
       `;
 
       resultsTableBody.innerHTML = '';
-      resultCountText.innerHTML = `職務分配表：共符合 <span class="theme-primary-text font-black text-sm">${list.length}</span> 組`;
+      resultCountText.innerHTML = `NP職務分配表：共符合 <span class="theme-primary-text font-black text-base">${list.length}</span> 組`;
 
       if (list.length === 0) {
         emptyState.classList.remove('hidden');
@@ -1042,10 +1168,10 @@
           const isLong = d.name.length > 4;
           return `<div class="flex items-center flex-wrap gap-y-1 gap-x-2 py-1.5">
             <div class="${isLong ? 'min-w-0 sm:min-w-[6rem] pr-1' : 'min-w-0 flex-1 sm:flex-none sm:w-52'} flex items-center flex-wrap gap-1.5">
-              <span class="theme-text-dept font-extrabold text-base sm:text-lg tracking-wide whitespace-nowrap font-jhenghei">
+              <span class="theme-text-dept font-extrabold text-lg sm:text-xl tracking-wide whitespace-nowrap font-jhenghei">
                 ${highlightText(d.name, query)}
               </span>
-              ${d.unit ? `<span class="px-2 py-0.5 rounded text-xs sm:text-sm font-bold bg-amber-100 text-amber-900 border border-amber-300 shadow-2xs whitespace-nowrap font-jhenghei">${highlightText(d.unit, query)}</span>` : ''}
+              ${d.unit ? `<span class="px-2 py-0.5 rounded text-sm font-bold bg-amber-100 text-amber-900 border border-amber-300 shadow-2xs whitespace-nowrap font-jhenghei">${highlightText(d.unit, query)}</span>` : ''}
             </div>
             <div class="flex-shrink-0">
               ${d.code ? renderCode(d.code) : ''}
@@ -1057,7 +1183,7 @@
         const npHtml = (row.np || row.np_code || row.ext) ? `
           <div class="flex items-center flex-wrap gap-x-2 gap-y-1.5">
             <div class="w-auto sm:w-32 flex-shrink-0 flex items-center">
-              <span class="theme-text-dept font-extrabold text-base sm:text-xl tracking-wide whitespace-nowrap font-jhenghei">
+              <span class="theme-text-dept font-extrabold text-lg sm:text-xl tracking-wide whitespace-nowrap font-jhenghei">
                 ${highlightText(row.np, query)}
               </span>
             </div>
@@ -1069,7 +1195,7 @@
         ` : `<div class="text-slate-400 text-sm font-jhenghei">-</div>`;
 
         tr.innerHTML = `
-          <td class="py-2.5 px-3 sm:px-6 align-top border-r-2 border-slate-300">
+          <td class="py-2.5 px-3 sm:px-6 align-middle border-r-2 border-slate-300">
             <div class="flex flex-col space-y-1">
               ${docsHtml}
             </div>
@@ -1087,16 +1213,16 @@
     function renderExtTable(list, query) {
       tableHead.innerHTML = `
         <tr>
-          <th class="theme-th py-2.5 px-1 sm:px-2 w-9 sm:w-[6%] text-center font-jhenghei font-bold"><svg class="w-4 h-4 mx-auto text-amber-500" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg></th>
-          <th class="theme-th py-2.5 px-1.5 sm:px-3 w-14 sm:w-[12%] text-center font-jhenghei font-bold">樓層</th>
-          <th class="theme-th py-2.5 px-2 sm:px-4 w-[24%] sm:w-[22%] text-left font-jhenghei font-bold">部門 / 科室</th>
-          <th class="theme-th py-2.5 px-2 sm:px-4 w-[28%] sm:w-[26%] text-left font-jhenghei font-bold">業務 / 職稱 / 診間</th>
-          <th class="theme-th py-2.5 px-2 sm:px-4 w-[26%] sm:w-[34%] text-left font-jhenghei font-bold">分機號碼</th>
+          <th class="theme-th py-2.5 px-0.5 sm:px-2 w-8 sm:w-[6%] text-center text-sm sm:text-base font-jhenghei font-bold"><svg class="w-4 h-4 mx-auto text-amber-500" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg></th>
+          <th class="theme-th py-2.5 px-1 sm:px-3 w-[52px] sm:w-[12%] text-center text-sm sm:text-base font-jhenghei font-bold whitespace-nowrap">樓層</th>
+          <th class="theme-th py-2.5 px-1.5 sm:px-4 w-[23%] sm:w-[22%] text-left text-sm sm:text-base font-jhenghei font-bold">部門/科室</th>
+          <th class="theme-th py-2.5 px-1.5 sm:px-4 w-[30%] sm:w-[27%] text-left text-sm sm:text-base font-jhenghei font-bold">業務/職稱/診間</th>
+          <th class="theme-th py-2.5 px-1.5 sm:px-4 w-[27%] sm:w-[33%] text-left text-sm sm:text-base font-jhenghei font-bold whitespace-nowrap">分機號碼</th>
         </tr>
       `;
 
       resultsTableBody.innerHTML = '';
-      resultCountText.innerHTML = `全院分機：共符合 <span class="theme-primary-text font-black text-sm">${list.length}</span> 筆`;
+      resultCountText.innerHTML = `全院分機：共符合 <span class="theme-primary-text font-black text-base">${list.length}</span> 筆`;
 
       if (list.length === 0) {
         emptyState.classList.remove('hidden');
@@ -1112,19 +1238,19 @@
         tr.className = idx % 2 === 0 ? 'theme-row bg-white transition-colors' : 'theme-row bg-slate-50/60 transition-colors';
 
         tr.innerHTML = `
-          <td class="py-2.5 px-1 sm:px-2 text-center">
+          <td class="py-2.5 px-0.5 sm:px-2 text-center">
             <button type="button" onclick="toggleFavorite(${item.id}, event)" class="p-1.5 rounded-lg hover:bg-amber-50 cursor-pointer text-lg leading-none transition-transform hover:scale-125 focus:outline-none ${isFav ? 'text-amber-500' : 'text-slate-400 hover:text-amber-500'}" title="${isFav ? '取消常用收藏' : '加入常用收藏'}">${isFav ? '⭐' : '☆'}</button>
           </td>
-          <td class="theme-text-dept py-2.5 px-1.5 sm:px-3 text-center font-bold whitespace-nowrap">
-            <span class="px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-md bg-slate-100 border border-slate-300 text-sm sm:text-base font-mono font-extrabold">${highlightText(item.floor, query)}</span>
+          <td class="theme-text-dept py-2.5 px-1 sm:px-3 text-center font-bold whitespace-nowrap">
+            <span class="px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-md bg-slate-100 border border-slate-300 text-sm sm:text-lg font-mono font-extrabold">${highlightText(item.floor, query)}</span>
           </td>
-          <td class="theme-text-dept py-2.5 px-2 sm:px-4 font-extrabold font-jhenghei text-sm sm:text-base break-words">
-            ${highlightText(item.department, query).replace(/\n/g, '<br>')}
+          <td class="theme-text-dept py-2.5 px-1.5 sm:px-4 font-extrabold font-jhenghei text-base sm:text-lg leading-snug break-words">
+            ${formatDisplayText(item.department, query)}
           </td>
-          <td class="theme-text-dept py-2.5 px-2 sm:px-4 font-bold font-jhenghei text-sm sm:text-base break-words">
-            ${highlightText(item.name || '-', query)}
+          <td class="theme-text-dept py-2.5 px-1.5 sm:px-4 font-bold font-jhenghei text-base sm:text-lg leading-snug break-words">
+            ${formatDisplayText(item.name || '-', query)}
           </td>
-          <td class="py-2.5 px-2 sm:px-4 text-left">
+          <td class="py-2.5 px-1.5 sm:px-4 text-left">
             <div class="flex flex-wrap justify-start gap-1.5">
               ${renderExt(item.ext, query)}
             </div>
@@ -1155,9 +1281,230 @@
     }
 
     searchInput.addEventListener('input', onSearchInput);
+    searchInput.addEventListener('search', onSearchInput);
 
     initFilters();
     applyFilters();
+
+    // Pull-to-Refresh (Network-First check with 4 anti-accidental-touch protections)
+    (function initPullToRefresh() {
+      const ptrIndicator = document.getElementById("ptrIndicator");
+      const ptrContent = document.getElementById("ptrContent");
+      if (!ptrIndicator || !ptrContent) return;
+
+      const JITTER_TOLERANCE = 10;
+      const DEADZONE_PX = 36;
+      const TRIGGER_PX = 165;
+      const DAMPING_FACTOR = 0.36;
+      const MAX_PULL_OFFSET = 52;
+      const NETWORK_TIMEOUT_MS = 4000;
+      const OFFLINE_HIDE_MS = 1800;
+
+      let isTracking = false;
+      let isRefreshing = false;
+      let gestureLock = null; // null | 'vertical' | 'cancel'
+      let startX = 0;
+      let startY = 0;
+      let pullDistance = 0;
+      let offlineTimer = null;
+
+      function isAtTopOfScrollChain(target) {
+        if ((window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0) > 0) {
+          return false;
+        }
+        let el = target && target.nodeType === 1 ? target : null;
+        while (el && el !== document.body && el !== document.documentElement) {
+          if (el.scrollTop > 0) return false;
+          el = el.parentElement;
+        }
+        return true;
+      }
+
+      function isInteractiveOrModalOpen(target) {
+        const modal = document.getElementById("pwaModal");
+        if (modal && getComputedStyle(modal).display !== "none") {
+          return true;
+        }
+        const openDialog = document.querySelector('[role="dialog"]:not(.hidden)');
+        if (openDialog && getComputedStyle(openDialog).display !== "none") {
+          return true;
+        }
+        if (target && typeof target.closest === "function") {
+          if (target.closest("input, select, textarea, button, a, label")) {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      function hideIndicator() {
+        ptrIndicator.classList.remove("visible", "ready", "loading", "offline");
+        ptrIndicator.style.transform = "translate(-50%, -140%)";
+      }
+
+      function showIndicator(text, extraClass, progressRatio) {
+        ptrIndicator.textContent = text;
+        ptrIndicator.classList.remove("ready", "loading", "offline");
+        ptrIndicator.classList.add("visible");
+        if (extraClass) ptrIndicator.classList.add(extraClass);
+        const yPct = progressRatio !== undefined
+          ? -140 + Math.min(1, Math.max(0, progressRatio)) * 140
+          : 0;
+        ptrIndicator.style.transform = `translate(-50%, ${yPct.toFixed(1)}%)`;
+      }
+
+      function resetDragVisuals() {
+        ptrContent.style.transition = "transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)";
+        ptrContent.style.transform = "";
+        isTracking = false;
+        gestureLock = null;
+        pullDistance = 0;
+      }
+
+      async function performNetworkCheckAndUpdate() {
+        isRefreshing = true;
+        if (offlineTimer) {
+          clearTimeout(offlineTimer);
+          offlineTimer = null;
+        }
+        showIndicator("檢查更新中...", "loading");
+
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), NETWORK_TIMEOUT_MS);
+
+        try {
+          const response = await fetch(location.href, {
+            cache: "no-store",
+            signal: controller.signal
+          });
+          clearTimeout(timeoutId);
+          if (!response.ok) {
+            throw new Error("HTTP " + response.status);
+          }
+          let swReg = null;
+          if (navigator.serviceWorker && typeof navigator.serviceWorker.getRegistration === "function") {
+            swReg = await navigator.serviceWorker.getRegistration().catch(() => null);
+          }
+          if (swReg && typeof swReg.update === "function") {
+            await swReg.update().catch(() => {});
+          }
+          location.reload();
+        } catch (err) {
+          clearTimeout(timeoutId);
+          showIndicator("目前離線，已使用本機資料", "offline");
+          offlineTimer = setTimeout(() => {
+            hideIndicator();
+            isRefreshing = false;
+          }, OFFLINE_HIDE_MS);
+        }
+      }
+
+      document.addEventListener("touchstart", (e) => {
+        if (isRefreshing) return;
+        // Protection (1): single touch & top of scroll chain
+        if (e.touches.length !== 1) {
+          isTracking = false;
+          return;
+        }
+        // Protection (2): ignore form controls / buttons / links / open modal
+        if (isInteractiveOrModalOpen(e.target)) {
+          isTracking = false;
+          return;
+        }
+        if (!isAtTopOfScrollChain(e.target)) {
+          isTracking = false;
+          return;
+        }
+
+        const touch = e.touches[0];
+        startX = touch.clientX;
+        startY = touch.clientY;
+        isTracking = true;
+        gestureLock = null;
+        pullDistance = 0;
+      }, { passive: true });
+
+      document.addEventListener("touchmove", (e) => {
+        if (!isTracking || isRefreshing) return;
+        if (e.touches.length !== 1) {
+          resetDragVisuals();
+          hideIndicator();
+          return;
+        }
+
+        const touch = e.touches[0];
+        const dx = touch.clientX - startX;
+        const dy = touch.clientY - startY;
+
+        // Protection (3): 10px micro-jitter tolerance before locking vertical pull
+        if (gestureLock === null) {
+          if (Math.abs(dx) < JITTER_TOLERANCE && Math.abs(dy) < JITTER_TOLERANCE) {
+            return;
+          }
+          if (dy > 0 && dy > Math.abs(dx) * 1.2) {
+            gestureLock = "vertical";
+            ptrContent.style.transition = "none";
+          } else {
+            gestureLock = "cancel";
+            isTracking = false;
+            return;
+          }
+        }
+
+        if (gestureLock !== "vertical") return;
+
+        pullDistance = Math.max(0, dy);
+        if (pullDistance > DEADZONE_PX) {
+          if (e.cancelable) {
+            e.preventDefault();
+          }
+          const dampedOffset = Math.min(MAX_PULL_OFFSET, (pullDistance - DEADZONE_PX) * DAMPING_FACTOR);
+          ptrContent.style.transform = `translate3d(0, ${dampedOffset.toFixed(1)}px, 0)`;
+
+          // Protection (4): 165px threshold; pushing back below 165px cancels ready state
+          if (pullDistance >= TRIGGER_PX) {
+            showIndicator("↻ 放開立即更新", "ready", 1);
+          } else {
+            const progress = (pullDistance - DEADZONE_PX) / (TRIGGER_PX - DEADZONE_PX);
+            showIndicator("↓ 繼續下拉以更新", null, progress);
+          }
+        } else {
+          ptrContent.style.transform = "";
+          hideIndicator();
+        }
+      }, { passive: false });
+
+      document.addEventListener("touchend", () => {
+        if (!isTracking) return;
+        const shouldRefresh = gestureLock === "vertical" && pullDistance >= TRIGGER_PX && !isRefreshing;
+        resetDragVisuals();
+
+        if (shouldRefresh) {
+          performNetworkCheckAndUpdate();
+        } else {
+          hideIndicator();
+        }
+      }, { passive: true });
+
+      document.addEventListener("touchcancel", () => {
+        if (!isTracking) return;
+        resetDragVisuals();
+        if (!isRefreshing) {
+          hideIndicator();
+        }
+      }, { passive: true });
+    })();
+
+    // Prevent iOS Safari pinch-zoom / gesture scaling
+    document.addEventListener("gesturestart", (e) => e.preventDefault(), { passive: false });
+    document.addEventListener("gesturechange", (e) => e.preventDefault(), { passive: false });
+
+    // Register PWA Service Worker
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js?v=1").catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
