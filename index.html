@@ -1373,11 +1373,11 @@
         const tr = document.createElement('tr');
         tr.className = (idx % 2 === 0 ? 'theme-row bg-white transition-colors' : 'theme-row bg-slate-50/60 transition-colors') + ' border-b-2 border-slate-300';
         tr.innerHTML = `
-          <td class="py-3.5 px-2 sm:px-4 align-middle border-r-2 border-slate-300">
+          <td class="py-3.5 px-2 sm:px-4 text-center align-middle border-r-2 border-slate-300">
             <span class="theme-text-dept font-extrabold text-base sm:text-lg font-jhenghei">${highlightText(row.role, query)}</span>
           </td>
-          <td class="py-3.5 px-2 sm:px-4 align-middle border-r-2 border-slate-300">
-            <span class="theme-text-dept font-bold text-sm sm:text-base leading-snug font-jhenghei break-words">${formatDisplayText(row.schedule, query)}</span>
+          <td class="py-3.5 px-2 sm:px-4 text-center align-middle border-r-2 border-slate-300">
+            <span class="theme-text-dept font-bold text-base sm:text-lg leading-snug font-jhenghei break-words">${formatDisplayText(row.schedule, query)}</span>
           </td>
           <td class="py-3.5 px-2 sm:px-4 text-center align-middle">
             ${renderCode(row.code, query)}
@@ -1392,7 +1392,8 @@
     // "像邱淑兒的 王仕凱 5B/6B 就出現在王世凱旁邊 檔案在重跑一次 有更新檔"
     // Unit tag is attached directly to the specific doctor! E.g. 王仕凱 5B/6B *1371
     function renderDutyTable(list, query) {
-      const leftColTitle = (list.length > 0 && list.every(r => r.dept === '夜班值班' || r.dept === 'NP幹部')) ? '職稱' : '主治醫師 及 簡碼';
+      const isTitleMode = list.length > 0 && list.every(r => r.dept === '夜班值班' || r.dept === 'NP幹部');
+      const leftColTitle = isTitleMode ? '職稱' : '主治醫師 及 簡碼';
       tableHead.innerHTML = `
         <tr>
           <th class="theme-th py-3.5 px-3 sm:px-6 w-[50%] text-base sm:text-lg font-black text-center border-r-2 border-slate-300 font-jhenghei">${leftColTitle}</th>
@@ -1416,8 +1417,14 @@
         // Doctors formatting: [Doctor Name + Unit together] ---space--- [Code aligned]
         const docsHtml = row.doctors.map(d => {
           const isLong = d.name.length > 4;
-          return `<div class="flex items-center flex-wrap gap-y-1 gap-x-2 py-1.5">
-            <div class="${isLong ? 'min-w-0 sm:min-w-[6rem] pr-1' : 'min-w-0 flex-1 sm:flex-none sm:w-52'} flex items-center flex-wrap gap-1.5">
+          const docRowClass = isTitleMode
+            ? 'flex items-center justify-center flex-wrap gap-y-1 gap-x-2 py-1.5'
+            : 'flex items-center flex-wrap gap-y-1 gap-x-2 py-1.5';
+          const docNameWrapClass = isTitleMode
+            ? 'flex items-center justify-center flex-wrap gap-1.5'
+            : `${isLong ? 'min-w-0 sm:min-w-[6rem] pr-1' : 'min-w-0 flex-1 sm:flex-none sm:w-52'} flex items-center flex-wrap gap-1.5`;
+          return `<div class="${docRowClass}">
+            <div class="${docNameWrapClass}">
               <span class="theme-text-dept font-extrabold text-lg sm:text-xl tracking-wide whitespace-nowrap font-jhenghei">
                 ${highlightText(d.name, query)}
               </span>
@@ -1431,8 +1438,8 @@
 
         // NP formatting: [NP Name] [NP Code] [NP Extension] (vertically centered in row)
         const npHtml = (row.np || row.np_code || row.ext) ? `
-          <div class="flex items-center flex-wrap gap-x-2 gap-y-1.5">
-            <div class="w-auto sm:w-32 flex-shrink-0 flex items-center">
+          <div class="${isTitleMode ? 'flex items-center justify-center flex-wrap gap-x-3 gap-y-1.5' : 'flex items-center flex-wrap gap-x-2 gap-y-1.5'}">
+            <div class="${isTitleMode ? 'w-auto flex-shrink-0 flex items-center' : 'w-auto sm:w-32 flex-shrink-0 flex items-center'}">
               <span class="theme-text-dept font-extrabold text-lg sm:text-xl tracking-wide whitespace-nowrap font-jhenghei">
                 ${highlightText(row.np, query)}
               </span>
@@ -1445,12 +1452,12 @@
         ` : `<div class="text-slate-400 text-sm font-jhenghei">-</div>`;
 
         tr.innerHTML = `
-          <td class="py-2.5 px-3 sm:px-6 align-middle border-r-2 border-slate-300">
+          <td class="py-2.5 px-3 sm:px-6 ${isTitleMode ? 'text-center ' : ''}align-middle border-r-2 border-slate-300">
             <div class="flex flex-col space-y-1">
               ${docsHtml}
             </div>
           </td>
-          <td class="py-2.5 px-3 sm:px-6 align-middle">
+          <td class="py-2.5 px-3 sm:px-6 ${isTitleMode ? 'text-center ' : ''}align-middle">
             ${npHtml}
           </td>
         `;
@@ -1778,7 +1785,7 @@
     // Register PWA Service Worker
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js?v=3").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=4").catch(() => {});
       });
     }
   </script>
