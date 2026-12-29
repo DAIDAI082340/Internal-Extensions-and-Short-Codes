@@ -296,7 +296,7 @@
           <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
             <svg class="theme-primary-text w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
           </span>
-          <input type="text" id="searchInput" placeholder="輸入科室、業務、樓層或分機號碼反查 (8F 採購、1401、護理站)..." 
+          <input type="text" id="searchInput" placeholder="全院跨區搜尋：科室、醫師、NP、RT、職稱、簡碼或分機..." 
             class="theme-input w-full pl-10 pr-9 py-2.5 text-base rounded-xl border border-slate-300 bg-[#f8fafc] text-slate-900 placeholder-slate-400 focus:bg-white transition shadow-inner font-medium font-jhenghei">
           <button id="clearSearchBtn" onclick="clearSearch()" class="absolute inset-y-0 right-0 pr-3 items-center hidden text-slate-400 hover:text-slate-700" title="清除搜尋">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
@@ -367,7 +367,7 @@
     </div>
 
     <!-- Main Results Table (native page scroll for mobile Pull-to-Refresh + sticky header) -->
-    <div class="theme-card bg-white rounded-xl border shadow-xs overflow-x-clip">
+    <div id="singleTableCard" class="theme-card bg-white rounded-xl border shadow-xs overflow-x-clip">
       <div>
         <table class="w-full sm:table-fixed text-left text-xs sm:text-sm border-collapse">
           <thead id="tableHead" class="theme-thead sticky-thead font-bold z-10 shadow-sm">
@@ -388,6 +388,9 @@
         </div>
       </div>
     </div>
+
+    <!-- Global Cross-Section Search Results (shown whenever search input is non-empty & has matches) -->
+    <div id="globalSearchResults" class="hidden space-y-4"></div>
 
     <!-- Bottom Notice -->
     <div class="flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 pt-1 pb-4 gap-2 font-jhenghei">
@@ -864,6 +867,8 @@
     const floorSelect = document.getElementById('floorSelect');
     const catSelect = document.getElementById('catSelect');
 
+    const singleTableCard = document.getElementById('singleTableCard');
+    const globalSearchResults = document.getElementById('globalSearchResults');
     const tableHead = document.getElementById('tableHead');
     const resultsTableBody = document.getElementById('resultsTableBody');
     const emptyState = document.getElementById('emptyState');
@@ -1090,15 +1095,7 @@
       dutyPillsContainer.classList.toggle('hidden', tab !== 'duty');
       extDropdownsContainer.classList.toggle('hidden', tab !== 'ext');
 
-      if (tab === 'duty') {
-        searchInput.placeholder = '輸入主治醫師、NP專科護理師、簡碼 (如 *1202 或 1202)、分機 (如 5931)、單位 (如 5B, 6A, ICU)...';
-      } else if (tab === 'rt') {
-        searchInput.placeholder = '輸入呼吸治療師姓名或簡碼 (如 李玉芬、*1169 或 1169)...';
-      } else if (tab === 'other') {
-        searchInput.placeholder = '輸入類別、時段或簡碼 (如 值班護理長、工務、傳送、清潔、*1135)...';
-      } else {
-        searchInput.placeholder = '輸入科室、業務、樓層或分機號碼反查 (8F 採購、1401、護理站)...';
-      }
+      searchInput.placeholder = '全院跨區搜尋：科室、醫師、NP、RT、職稱、簡碼或分機...';
 
       applyFilters();
     }
@@ -1272,11 +1269,75 @@
 
       const terms = query ? query.split(/\s+/).filter(Boolean) : [];
 
-      if (currentMainTab === 'duty') {
-        const filteredDuty = terms.length > 0
-          ? matchDutyRows(terms)
-          : DUTY_DATA.filter(row => activeDutyDept === 'ALL' || row.dept === activeDutyDept);
+      if (terms.length > 0) {
+        const allSections = [
+          { key: 'ext', label: '院內分機查詢總表', shortLabel: '院內分機', unit: '筆', list: matchExtRows(terms), build: buildExtTableParts },
+          { key: 'duty', label: 'NP職務分配表及簡碼', shortLabel: 'NP職務', unit: '組', list: matchDutyRows(terms), build: buildDutyTableParts },
+          { key: 'rt', label: 'RT簡碼', shortLabel: 'RT簡碼', unit: '位', list: matchRtRows(terms), build: buildRtTableParts },
+          { key: 'other', label: '行政及其他人員簡碼', shortLabel: '行政/其他', unit: '筆', list: matchOtherRows(terms), build: buildOtherTableParts }
+        ];
+        const orderKeys = [currentMainTab, ...['ext', 'duty', 'rt', 'other'].filter(k => k !== currentMainTab)];
+        const matchedSections = orderKeys
+          .map(k => allSections.find(s => s.key === k))
+          .filter(s => s && s.list.length > 0);
 
+        const hintEl = document.getElementById('crossTabHint');
+        if (hintEl) {
+          hintEl.classList.add('hidden');
+          hintEl.innerHTML = '';
+        }
+
+        if (matchedSections.length === 0) {
+          globalSearchResults.innerHTML = '';
+          globalSearchResults.classList.add('hidden');
+          singleTableCard.classList.remove('hidden');
+          const curSection = allSections.find(s => s.key === currentMainTab) || allSections[0];
+          const { headHtml } = curSection.build([], query);
+          tableHead.innerHTML = headHtml;
+          resultsTableBody.innerHTML = '';
+          emptyState.classList.remove('hidden');
+          resultCountText.innerHTML = `全院跨區搜尋：共符合 <span class="theme-primary-text font-black text-base">0</span> 筆`;
+          return;
+        }
+
+        singleTableCard.classList.add('hidden');
+        emptyState.classList.add('hidden');
+        const totalMatches = matchedSections.reduce((sum, s) => sum + s.list.length, 0);
+        const summaryText = matchedSections.map(s => `${s.shortLabel} ${s.list.length}`).join('、');
+        resultCountText.innerHTML = `全院跨區搜尋：共符合 <span class="theme-primary-text font-black text-base">${totalMatches}</span> 筆 <span class="text-xs sm:text-sm text-slate-500 font-medium">（${summaryText}）</span>`;
+
+        globalSearchResults.innerHTML = matchedSections.map(sec => {
+          const { headHtml, bodyHtml } = sec.build(sec.list, query);
+          const curBadge = sec.key === currentMainTab
+            ? `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-[#1d5fa7] border border-blue-200 whitespace-nowrap font-jhenghei">目前分頁</span>`
+            : '';
+          return `
+            <div class="theme-card bg-white rounded-xl border shadow-xs overflow-x-clip">
+              <div class="px-3.5 sm:px-4 py-2.5 bg-slate-50/90 border-b border-slate-200 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-1.5 h-5 rounded-full bg-[#1d5fa7] flex-shrink-0"></span>
+                  <h2 class="theme-text-dept font-black text-base sm:text-lg font-jhenghei truncate">${sec.label}</h2>
+                  ${curBadge}
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full bg-white border border-slate-300 text-xs sm:text-sm font-bold text-slate-700 whitespace-nowrap font-jhenghei">符合 <span class="theme-primary-text font-black">${sec.list.length}</span> ${sec.unit}</span>
+              </div>
+              <table class="w-full sm:table-fixed text-left text-xs sm:text-sm border-collapse">
+                <thead class="theme-thead sticky-thead font-bold z-10 shadow-sm">${headHtml}</thead>
+                <tbody class="divide-y divide-slate-300/90">${bodyHtml}</tbody>
+              </table>
+            </div>
+          `;
+        }).join('');
+        globalSearchResults.classList.remove('hidden');
+        return;
+      }
+
+      globalSearchResults.innerHTML = '';
+      globalSearchResults.classList.add('hidden');
+      singleTableCard.classList.remove('hidden');
+
+      if (currentMainTab === 'duty') {
+        const filteredDuty = DUTY_DATA.filter(row => activeDutyDept === 'ALL' || row.dept === activeDutyDept);
         renderDutyTable(filteredDuty, query);
         updateCrossTabHint(filteredDuty.length, terms);
 
@@ -1291,88 +1352,67 @@
         updateCrossTabHint(filteredOther.length, terms);
 
       } else {
-        let filteredExt;
-        if (terms.length > 0) {
-          filteredExt = matchExtRows(terms);
-        } else {
-          const selFloor = floorSelect.value;
-          const selDept = catSelect.value;
-          const favSet = new Set(getFavorites());
+        const selFloor = floorSelect.value;
+        const selDept = catSelect.value;
+        const favSet = new Set(getFavorites());
 
-          filteredExt = EXT_DATA.filter(item => {
-            if (activeExtPill === 'FAV') {
-              if (!favSet.has(item.id)) return false;
-            } else if (activeExtPill === 'ADMIN') {
-              if (item.category !== '行政處室' && item.category !== '公共與後勤') return false;
-            } else if (activeExtPill !== 'ALL') {
-              if (item.category !== activeExtPill) return false;
-            }
+        const filteredExt = EXT_DATA.filter(item => {
+          if (activeExtPill === 'FAV') {
+            if (!favSet.has(item.id)) return false;
+          } else if (activeExtPill === 'ADMIN') {
+            if (item.category !== '行政處室' && item.category !== '公共與後勤') return false;
+          } else if (activeExtPill !== 'ALL') {
+            if (item.category !== activeExtPill) return false;
+          }
 
-            if (selFloor !== 'ALL' && item.floor !== selFloor) return false;
-            if (selDept !== 'ALL' && (item.department || '').replace(/\n/g, '').trim() !== selDept) return false;
-            return true;
-          }).sort((a, b) => compareFloors(a.floor, b.floor) || (a._order - b._order));
-        }
+          if (selFloor !== 'ALL' && item.floor !== selFloor) return false;
+          if (selDept !== 'ALL' && (item.department || '').replace(/\n/g, '').trim() !== selDept) return false;
+          return true;
+        }).sort((a, b) => compareFloors(a.floor, b.floor) || (a._order - b._order));
 
         renderExtTable(filteredExt, query);
         updateCrossTabHint(filteredExt.length, terms);
       }
     }
 
-    function renderRtTable(list, query) {
-      tableHead.innerHTML = `
+    function buildRtTableParts(list, query) {
+      const headHtml = `
         <tr>
           <th class="theme-th py-3.5 px-3 sm:px-6 w-[50%] text-base sm:text-lg font-black border-r-2 border-slate-300 text-center font-jhenghei">呼吸治療師 (RT)</th>
           <th class="theme-th py-3.5 px-3 sm:px-6 w-[50%] text-base sm:text-lg font-black text-center font-jhenghei">院內簡碼</th>
         </tr>
       `;
-
-      resultsTableBody.innerHTML = '';
-      resultCountText.innerHTML = `RT 簡碼：共符合 <span class="theme-primary-text font-black text-base">${list.length}</span> 位`;
-
-      if (list.length === 0) {
-        emptyState.classList.remove('hidden');
-        return;
-      }
-      emptyState.classList.add('hidden');
-
-      list.forEach((row, idx) => {
-        const tr = document.createElement('tr');
-        tr.className = (idx % 2 === 0 ? 'theme-row bg-white transition-colors' : 'theme-row bg-slate-50/60 transition-colors') + ' border-b-2 border-slate-300';
-        tr.innerHTML = `
+      const bodyHtml = list.map((row, idx) => `
+        <tr class="${(idx % 2 === 0 ? 'theme-row bg-white transition-colors' : 'theme-row bg-slate-50/60 transition-colors') + ' border-b-2 border-slate-300'}">
           <td class="py-3.5 px-3 sm:px-6 text-center align-middle border-r-2 border-slate-300">
             <span class="theme-text-dept font-extrabold text-lg sm:text-xl tracking-wide font-jhenghei">${highlightText(row.name, query)}</span>
           </td>
           <td class="py-3.5 px-3 sm:px-6 text-center align-middle">
             ${renderCode(row.code, query)}
           </td>
-        `;
-        resultsTableBody.appendChild(tr);
-      });
+        </tr>
+      `).join('');
+      return { headHtml, bodyHtml };
     }
 
-    function renderOtherTable(list, query) {
-      tableHead.innerHTML = `
+    function renderRtTable(list, query) {
+      const { headHtml, bodyHtml } = buildRtTableParts(list, query);
+      tableHead.innerHTML = headHtml;
+      resultsTableBody.innerHTML = bodyHtml;
+      resultCountText.innerHTML = `RT 簡碼：共符合 <span class="theme-primary-text font-black text-base">${list.length}</span> 位`;
+      emptyState.classList.toggle('hidden', list.length > 0);
+    }
+
+    function buildOtherTableParts(list, query) {
+      const headHtml = `
         <tr>
           <th class="theme-th py-3.5 px-2 sm:px-4 w-[28%] sm:w-[24%] text-center text-base sm:text-lg font-black border-r-2 border-slate-300 font-jhenghei">類別 / 人員</th>
           <th class="theme-th py-3.5 px-2 sm:px-4 w-[46%] sm:w-[54%] text-center text-base sm:text-lg font-black border-r-2 border-slate-300 font-jhenghei">適用時段 / 說明</th>
           <th class="theme-th py-3.5 px-2 sm:px-4 w-[26%] sm:w-[22%] text-center text-base sm:text-lg font-black font-jhenghei">簡碼</th>
         </tr>
       `;
-
-      resultsTableBody.innerHTML = '';
-      resultCountText.innerHTML = `行政及其他人員簡碼：共符合 <span class="theme-primary-text font-black text-base">${list.length}</span> 筆`;
-
-      if (list.length === 0) {
-        emptyState.classList.remove('hidden');
-        return;
-      }
-      emptyState.classList.add('hidden');
-
-      list.forEach((row, idx) => {
-        const tr = document.createElement('tr');
-        tr.className = (idx % 2 === 0 ? 'theme-row bg-white transition-colors' : 'theme-row bg-slate-50/60 transition-colors') + ' border-b-2 border-slate-300';
-        tr.innerHTML = `
+      const bodyHtml = list.map((row, idx) => `
+        <tr class="${(idx % 2 === 0 ? 'theme-row bg-white transition-colors' : 'theme-row bg-slate-50/60 transition-colors') + ' border-b-2 border-slate-300'}">
           <td class="py-3.5 px-2 sm:px-4 text-center align-middle border-r-2 border-slate-300">
             <span class="theme-text-dept font-extrabold text-base sm:text-lg font-jhenghei">${highlightText(row.role, query)}</span>
           </td>
@@ -1382,38 +1422,33 @@
           <td class="py-3.5 px-2 sm:px-4 text-center align-middle">
             ${renderCode(row.code, query)}
           </td>
-        `;
-        resultsTableBody.appendChild(tr);
-      });
+        </tr>
+      `).join('');
+      return { headHtml, bodyHtml };
     }
 
-    // Render Duty Table:
+    function renderOtherTable(list, query) {
+      const { headHtml, bodyHtml } = buildOtherTableParts(list, query);
+      tableHead.innerHTML = headHtml;
+      resultsTableBody.innerHTML = bodyHtml;
+      resultCountText.innerHTML = `行政及其他人員簡碼：共符合 <span class="theme-primary-text font-black text-base">${list.length}</span> 筆`;
+      emptyState.classList.toggle('hidden', list.length > 0);
+    }
+
+    // Build Duty Table:
     // User instruction:
     // "像邱淑兒的 王仕凱 5B/6B 就出現在王世凱旁邊 檔案在重跑一次 有更新檔"
     // Unit tag is attached directly to the specific doctor! E.g. 王仕凱 5B/6B *1371
-    function renderDutyTable(list, query) {
+    function buildDutyTableParts(list, query) {
       const isTitleMode = list.length > 0 && list.every(r => r.dept === '夜班值班' || r.dept === 'NP幹部');
       const leftColTitle = isTitleMode ? '職稱' : '主治醫師 及 簡碼';
-      tableHead.innerHTML = `
+      const headHtml = `
         <tr>
           <th class="theme-th py-3.5 px-3 sm:px-6 w-[50%] text-base sm:text-lg font-black text-center border-r-2 border-slate-300 font-jhenghei">${leftColTitle}</th>
           <th class="theme-th py-3.5 px-3 sm:px-6 w-[50%] text-base sm:text-lg font-black text-center font-jhenghei"><span>NP 專科護理師</span><br class="sm:hidden"> <span class="whitespace-nowrap">(簡碼 &amp; 分機)</span></th>
         </tr>
       `;
-
-      resultsTableBody.innerHTML = '';
-      resultCountText.innerHTML = `NP職務分配表：共符合 <span class="theme-primary-text font-black text-base">${list.length}</span> 組`;
-
-      if (list.length === 0) {
-        emptyState.classList.remove('hidden');
-        return;
-      }
-      emptyState.classList.add('hidden');
-
-      list.forEach((row, idx) => {
-        const tr = document.createElement('tr');
-        tr.className = (idx % 2 === 0 ? 'theme-row bg-white transition-colors' : 'theme-row bg-slate-50/60 transition-colors') + ' border-b-2 border-slate-300';
-
+      const bodyHtml = list.map((row, idx) => {
         // Doctors formatting: [Doctor Name + Unit together] ---space--- [Code aligned]
         const docsHtml = row.doctors.map(d => {
           const isLong = d.name.length > 4;
@@ -1431,7 +1466,7 @@
               ${d.unit ? `<span class="px-2 py-0.5 rounded text-sm font-bold bg-amber-100 text-amber-900 border border-amber-300 shadow-2xs whitespace-nowrap font-jhenghei">${highlightText(d.unit, query)}</span>` : ''}
             </div>
             <div class="flex-shrink-0">
-              ${d.code ? renderCode(d.code) : ''}
+              ${d.code ? renderCode(d.code, query) : ''}
             </div>
           </div>`;
         }).join('');
@@ -1445,13 +1480,14 @@
               </span>
             </div>
             <div class="flex items-center flex-wrap gap-1.5 flex-shrink-0">
-              ${row.np_code ? renderCode(row.np_code) : ''}
-              ${row.ext ? renderExt(row.ext) : ''}
+              ${row.np_code ? renderCode(row.np_code, query) : ''}
+              ${row.ext ? renderExt(row.ext, query) : ''}
             </div>
           </div>
         ` : `<div class="text-slate-400 text-sm font-jhenghei">-</div>`;
 
-        tr.innerHTML = `
+        return `
+        <tr class="${(idx % 2 === 0 ? 'theme-row bg-white transition-colors' : 'theme-row bg-slate-50/60 transition-colors') + ' border-b-2 border-slate-300'}">
           <td class="py-2.5 px-3 sm:px-6 ${isTitleMode ? 'text-center ' : ''}align-middle border-r-2 border-slate-300">
             <div class="flex flex-col space-y-1">
               ${docsHtml}
@@ -1460,15 +1496,22 @@
           <td class="py-2.5 px-3 sm:px-6 ${isTitleMode ? 'text-center ' : ''}align-middle">
             ${npHtml}
           </td>
-        `;
-
-        resultsTableBody.appendChild(tr);
-      });
+        </tr>`;
+      }).join('');
+      return { headHtml, bodyHtml };
     }
 
-    // Render Extension Table
-    function renderExtTable(list, query) {
-      tableHead.innerHTML = `
+    function renderDutyTable(list, query) {
+      const { headHtml, bodyHtml } = buildDutyTableParts(list, query);
+      tableHead.innerHTML = headHtml;
+      resultsTableBody.innerHTML = bodyHtml;
+      resultCountText.innerHTML = `NP職務分配表：共符合 <span class="theme-primary-text font-black text-base">${list.length}</span> 組`;
+      emptyState.classList.toggle('hidden', list.length > 0);
+    }
+
+    // Build Extension Table
+    function buildExtTableParts(list, query) {
+      const headHtml = `
         <tr>
           <th class="theme-th py-2.5 px-0.5 sm:px-2 w-8 sm:w-[6%] text-center text-sm sm:text-base font-jhenghei font-bold"><svg class="w-4 h-4 mx-auto text-amber-500" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg></th>
           <th class="theme-th py-2.5 px-1 sm:px-3 w-[52px] sm:w-[12%] text-center text-sm sm:text-base font-jhenghei font-bold whitespace-nowrap">樓層</th>
@@ -1477,24 +1520,11 @@
           <th class="theme-th py-2.5 px-1.5 sm:px-4 w-[27%] sm:w-[33%] text-left text-sm sm:text-base font-jhenghei font-bold whitespace-nowrap">分機號碼</th>
         </tr>
       `;
-
-      resultsTableBody.innerHTML = '';
-      resultCountText.innerHTML = `全院分機：共符合 <span class="theme-primary-text font-black text-base">${list.length}</span> 筆`;
-
-      if (list.length === 0) {
-        emptyState.classList.remove('hidden');
-        return;
-      }
-      emptyState.classList.add('hidden');
-
       const favSet = new Set(getFavorites());
-
-      list.forEach((item, idx) => {
-        const tr = document.createElement('tr');
+      const bodyHtml = list.map((item, idx) => {
         const isFav = favSet.has(item.id);
-        tr.className = idx % 2 === 0 ? 'theme-row bg-white transition-colors' : 'theme-row bg-slate-50/60 transition-colors';
-
-        tr.innerHTML = `
+        return `
+        <tr class="${idx % 2 === 0 ? 'theme-row bg-white transition-colors' : 'theme-row bg-slate-50/60 transition-colors'}">
           <td class="py-2.5 px-0.5 sm:px-2 text-center">
             <button type="button" onclick="toggleFavorite(${item.id}, event)" class="p-1.5 rounded-lg hover:bg-amber-50 cursor-pointer text-lg leading-none transition-transform hover:scale-125 focus:outline-none ${isFav ? 'text-amber-500' : 'text-slate-400 hover:text-amber-500'}" title="${isFav ? '取消常用收藏' : '加入常用收藏'}">${isFav ? '⭐' : '☆'}</button>
           </td>
@@ -1512,10 +1542,17 @@
               ${renderExt(item.ext, query)}
             </div>
           </td>
-        `;
+        </tr>`;
+      }).join('');
+      return { headHtml, bodyHtml };
+    }
 
-        resultsTableBody.appendChild(tr);
-      });
+    function renderExtTable(list, query) {
+      const { headHtml, bodyHtml } = buildExtTableParts(list, query);
+      tableHead.innerHTML = headHtml;
+      resultsTableBody.innerHTML = bodyHtml;
+      resultCountText.innerHTML = `全院分機：共符合 <span class="theme-primary-text font-black text-base">${list.length}</span> 筆`;
+      emptyState.classList.toggle('hidden', list.length > 0);
     }
 
     function onSearchInput() {
@@ -1527,7 +1564,7 @@
             floorSelect.value = 'ALL';
             catSelect.value = 'ALL';
           }
-        } else {
+        } else if (currentMainTab === 'duty') {
           if (activeDutyDept !== 'ALL') {
             activeDutyDept = 'ALL';
             setDutyDeptStyles('ALL');
@@ -1785,7 +1822,7 @@
     // Register PWA Service Worker
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js?v=4").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=5").catch(() => {});
       });
     }
   </script>
